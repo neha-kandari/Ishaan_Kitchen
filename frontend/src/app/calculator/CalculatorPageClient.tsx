@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import CalculatorWizard from "./CalculatorWizard";
-import { kitchenConfig, wardrobeConfig } from "./configs";
-
-const MODES = [
-  { id: "kitchen", label: "Kitchen", config: kitchenConfig },
-  { id: "wardrobe", label: "Wardrobe", config: wardrobeConfig },
-] as const;
+import { useCalculatorConfigs } from "./useCalculatorConfig";
 
 export default function CalculatorPageClient() {
-  const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("kitchen");
+  const [mode, setMode] = useState<"kitchen" | "wardrobe">("kitchen");
+  const { kitchen, wardrobe } = useCalculatorConfigs();
+
+  const MODES = [
+    { id: "kitchen" as const, label: "Kitchen", config: kitchen },
+    { id: "wardrobe" as const, label: "Wardrobe", config: wardrobe },
+  ];
   const active = MODES.find((m) => m.id === mode)!;
 
   return (

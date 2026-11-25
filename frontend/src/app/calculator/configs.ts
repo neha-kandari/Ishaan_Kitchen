@@ -1,5 +1,14 @@
 import { unsplash } from "@/lib/images";
 
+/**
+ * FALLBACK SNAPSHOT ONLY — not the source of truth.
+ *
+ * The backend (MongoDB, via the admin app at backend/admin) now owns live
+ * calculator pricing. `useCalculatorConfig.ts` fetches it at runtime and
+ * falls back to the values below only if the backend is unreachable.
+ * Editing a rate here does NOT affect the live site — use the admin app.
+ */
+
 export interface LayoutOption {
   id: string;
   label: string;

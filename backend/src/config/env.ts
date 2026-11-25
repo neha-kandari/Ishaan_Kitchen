@@ -1,0 +1,21 @@
+import "dotenv/config";
+
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required env var: ${name}`);
+  }
+  return value;
+}
+
+export const env = {
+  port: Number(process.env.PORT ?? 4000),
+  mongodbUri: required("MONGODB_URI"),
+  corsOrigins: (process.env.CORS_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
+  jwtSecret: required("JWT_SECRET"),
+  adminUsername: required("ADMIN_USERNAME"),
+  adminPasswordHash: required("ADMIN_PASSWORD_HASH"),
+};

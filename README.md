@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ishaan Kitchen
 
-## Getting Started
+Three independent apps, each with its own `package.json` (no workspace tooling tying them
+together):
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+frontend/       Next.js site (public pages, including the price calculator)
+backend/        Express + MongoDB API — owns calculator pricing data
+backend/admin/  Vite + React admin app — edits calculator pricing via the backend API
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Why a backend at all?
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The price calculator used to have its layouts/packages/rates hardcoded in
+`frontend/src/app/calculator/configs.ts`. Any price change meant editing code and redeploying.
+Now pricing lives in MongoDB, editable through the admin app, and the public calculator fetches
+it at page load. If the backend is ever unreachable, the frontend falls back to the static
+snapshot still kept in `configs.ts` (clearly commented as a fallback, not the source of truth) so
+the calculator never breaks.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Running everything locally
 
-## Learn More
+### 1. Backend
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cd backend
+npm install
+cp .env.example .env     # fill in MONGODB_URI, JWT_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD_HASH
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Generate the admin password hash:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+node -e "console.log(require('bcryptjs').hashSync('your-password', 10))"
+```
 
-## Deploy on Vercel
+Then seed the two pricing documents (kitchen + wardrobe) and start the API:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run seed
+npm run dev     # http://localhost:4000
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.local.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:4000
+npm run dev     # http://localhost:3000
+```
+
+Open `/calculator` — pricing is fetched from the backend once per page load; adjusting dimensions
+updates the price instantly, with no network request per keystroke.
+
+### 3. Admin app
+
+```bash
+cd backend/admin
+npm install
+cp .env.example .env   # VITE_API_URL=http://localhost:4000
+npm run dev     # http://localhost:5173
+```
+
+Log in with the `ADMIN_USERNAME` / password you set above, edit a layout or package (rate,
+features, etc.), and save. Reload the public calculator to see the change reflected.
+
+## Notes
+
+- `MONGODB_URI` needs a real MongoDB — either a local install or a free-tier
+  [Atlas](https://www.mongodb.com/atlas) cluster.
+- `frontend/src2/` is an inert reference tree from an earlier design pass (already excluded from
+  linting/build) — not part of the live site.
+- No Cloudinary/image-upload pipeline — package images are plain URLs (Unsplash links today),
+  editable as text in the admin app.
+- Deployment (Hostinger, Vercel, etc.) isn't wired up yet — each app currently only targets local
+  dev. If you deploy the frontend, update your host's "root directory" setting to `frontend/`.
