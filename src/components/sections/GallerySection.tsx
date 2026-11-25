@@ -6,7 +6,10 @@ import Reveal from "@/components/Reveal";
 import HoverImage from "@/components/HoverImage";
 import { unsplash } from "@/lib/images";
 
-const GALLERY = [
+const CATEGORIES = ["Kitchen", "Wardrobe"] as const;
+type Category = (typeof CATEGORIES)[number];
+
+const KITCHEN_GALLERY = [
   {
     caption: "Waterfall Marble Island",
     tag: "Contemporary Kitchen",
@@ -58,17 +61,82 @@ const GALLERY = [
   },
 ];
 
+const WARDROBE_GALLERY = [
+  {
+    caption: "Walk-In Closet",
+    tag: "Lacquer Signature",
+    span: "md:col-span-2 md:row-span-2",
+    wide: false,
+    src: unsplash("1751806524616-47dd4fabd68d", 1400, 1400),
+  },
+  {
+    caption: "Veneer Shutter Detail",
+    tag: "Veneer Select",
+    span: "",
+    wide: false,
+    src: unsplash("1752407828514-660d6945d392", 800, 1000),
+  },
+  {
+    caption: "Sliding Wardrobe Wall",
+    tag: "Laminate Edition",
+    span: "",
+    wide: false,
+    src: unsplash("1784653549472-d04445c406c3", 800, 1000),
+  },
+  {
+    caption: "Bronze Pull Hardware",
+    tag: "Hardware Detail",
+    span: "",
+    wide: false,
+    src: unsplash("1619976553860-b7ffbe9a093b", 800, 1000),
+  },
+  {
+    caption: "Knurled Brass Knob",
+    tag: "Hardware Detail",
+    span: "",
+    wide: false,
+    src: unsplash("1639405069836-f82aa6dcb900", 800, 1000),
+  },
+  {
+    caption: "His & Hers Dressing Wall",
+    tag: "Shared Dressing Room",
+    span: "md:col-span-2",
+    wide: true,
+    src: unsplash("1643949915134-73a4c880f7c7", 1200, 700),
+  },
+  {
+    caption: "Mirror Shutter Walk-In",
+    tag: "Walk-In Closet",
+    span: "col-span-2",
+    wide: true,
+    src: unsplash("1752407828514-660d6945d392", 1200, 700),
+  },
+];
+
+const GALLERY_BY_CATEGORY: Record<Category, typeof KITCHEN_GALLERY> = {
+  Kitchen: KITCHEN_GALLERY,
+  Wardrobe: WARDROBE_GALLERY,
+};
+
 export default function GallerySection() {
+  const [category, setCategory] = useState<Category>("Kitchen");
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+
+  const GALLERY = GALLERY_BY_CATEGORY[category];
+
+  const selectCategory = (c: Category) => {
+    setCategory(c);
+    setActiveIdx(null);
+  };
 
   const close = useCallback(() => setActiveIdx(null), []);
   const showPrev = useCallback(
     () => setActiveIdx((i) => (i === null ? i : (i - 1 + GALLERY.length) % GALLERY.length)),
-    []
+    [GALLERY.length]
   );
   const showNext = useCallback(
     () => setActiveIdx((i) => (i === null ? i : (i + 1) % GALLERY.length)),
-    []
+    [GALLERY.length]
   );
 
   useEffect(() => {
@@ -94,7 +162,7 @@ export default function GallerySection() {
       className="border-b border-ink/10 bg-cream py-16 md:py-24"
     >
       <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
-        <div className="mb-8 md:mb-13">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-6 md:mb-13">
           <Reveal>
             <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.3em] text-stone-text">
               06 — Gallery
@@ -103,11 +171,31 @@ export default function GallerySection() {
               Moments, captured <em>in stone and wood.</em>
             </h2>
           </Reveal>
+
+          <Reveal delay={0.08}>
+            <div className="flex gap-0.5">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => selectCategory(c)}
+                  data-cursor="open"
+                  className={`px-5 py-2.5 text-[9.5px] font-medium uppercase tracking-[0.18em] transition-colors ${
+                    category === c
+                      ? "bg-ink text-cream"
+                      : "border border-ink/20 text-ink/50 hover:border-ink/40"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </Reveal>
         </div>
 
         <div className="grid grid-cols-2 gap-[3px] md:grid-cols-4 md:auto-rows-[260px]">
           {GALLERY.map((g, i) => (
-            <Reveal key={g.caption} delay={i * 0.06} className={g.span}>
+            <Reveal key={`${category}-${g.caption}`} delay={i * 0.06} className={g.span}>
               <button
                 type="button"
                 onClick={() => setActiveIdx(i)}

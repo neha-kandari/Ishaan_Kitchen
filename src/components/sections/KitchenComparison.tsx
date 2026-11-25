@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
-const kitchenVideo = "/arka/kitchen-comparison.mp4";
+const kitchenVideo = "/local-kitchen-vs-ishaan-kitchen.mp4";
 
 // ── Icons ──────────────────────────────────────────────────
 const TermiteIcon = () => (
@@ -76,19 +76,19 @@ const ITEMS = [
     num: "01",
     Icon: TermiteIcon,
     title: "Termite Safe",
-    desc: "Wooden kitchens attract termites and slowly get eaten from the inside over time. Our stone kitchens don't offer termites any food, so your kitchen stays safe and termite free for years.",
+    desc: "Local kitchens are usually built in wood and attract termites, slowly getting eaten from the inside over time. Ishaan Kitchen doesn't offer termites any food, so your kitchen stays safe and termite free for years.",
   },
   {
     num: "02",
     Icon: FungusIcon,
     title: "Fungus Safe",
-    desc: "Wood is highly susceptible to fungal and microbial growth in the humid kitchen environment. Stone surfaces are naturally non-porous and resist fungus, keeping your kitchen hygienic for decades.",
+    desc: "Wood used by local kitchens is highly susceptible to fungal and microbial growth in the humid kitchen environment. Ishaan Kitchen's surfaces are naturally non-porous and resist fungus, keeping your kitchen hygienic for decades.",
   },
   {
     num: "03",
     Icon: FlaskIcon,
     title: "Formaldehyde Safe",
-    desc: "MDF and plywood used in conventional wooden kitchens slowly off-gas formaldehyde for years. Our stone kitchens use zero composite boards — completely formaldehyde free from day one.",
+    desc: "MDF and plywood used in conventional local kitchens slowly off-gas formaldehyde for years. Ishaan Kitchen uses zero composite boards — completely formaldehyde free from day one.",
   },
 ];
 
@@ -100,8 +100,16 @@ export default function KitchenComparison() {
   const [activeItem, setActiveItem] = useState(0);
   const [muted, setMuted] = useState(true);
 
-  const videoWrapRef = useRef<HTMLDivElement>(null);
-  const [colH, setColH] = useState<number | null>(null);
+  // Three hidden, off-screen copies of the right column — one per card held
+  // open — so we can measure the TALLEST the card stack can ever get and
+  // lock the video/timeline to that. This way switching which card is open
+  // never resizes the video, since only one card is ever open at a time and
+  // the layout is already sized for the worst case.
+  const ghostRefs = useRef<(HTMLDivElement | null)[]>([null, null, null]);
+  const [ghostHeights, setGhostHeights] = useState<number[]>([0, 0, 0]);
+  const colH = ghostHeights.some((h) => h > 0)
+    ? Math.max(...ghostHeights)
+    : null;
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const listenerCleanupRef = useRef<(() => void) | null>(null);
@@ -109,13 +117,22 @@ export default function KitchenComparison() {
   const manualTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const el = videoWrapRef.current;
-    if (!el) return;
-    const obs = new ResizeObserver(() => {
-      setColH(el.getBoundingClientRect().height);
+    const observers: ResizeObserver[] = [];
+    ghostRefs.current.forEach((el, i) => {
+      if (!el) return;
+      const obs = new ResizeObserver(() => {
+        setGhostHeights((prev) => {
+          const h = el.getBoundingClientRect().height;
+          if (prev[i] === h) return prev;
+          const next = [...prev];
+          next[i] = h;
+          return next;
+        });
+      });
+      obs.observe(el);
+      observers.push(obs);
     });
-    obs.observe(el);
-    return () => obs.disconnect();
+    return () => observers.forEach((o) => o.disconnect());
   }, []);
 
   const setVideoRef = (node: HTMLVideoElement | null) => {
@@ -152,6 +169,130 @@ export default function KitchenComparison() {
     setMuted(v.muted);
   };
 
+  // Shared markup for the subtext + card stack. Used once, live and
+  // interactive, and three more times (one card forced open each) purely
+  // off-screen to measure the tallest the stack can get — see ghostRefs.
+  const renderRightContent = (openIndex: number, interactive: boolean) => (
+    <>
+      <div className="kc-subtext">
+        <p
+          style={{
+            fontFamily: "Cormorant Garamond, Georgia, serif",
+            fontSize: "clamp(1.3rem,2.4vw,1.7rem)",
+            fontWeight: 600,
+            lineHeight: 1.25,
+            letterSpacing: "-0.01em",
+            color: "#1E0E06",
+            marginBottom: 10,
+          }}
+        >
+          Local kitchens feed termites.
+          <br />
+          Ishaan Kitchen starves them.
+        </p>
+        <p
+          style={{
+            fontFamily: "Manrope, sans-serif",
+            fontSize: 14,
+            fontWeight: 400,
+            color: "#7A5840",
+            lineHeight: 1.6,
+          }}
+        >
+          This is how a conventional local kitchen and an Ishaan Kitchen
+          behave after some time.
+        </p>
+      </div>
+
+      <div className="kc-accordion flex flex-col gap-2.5">
+        {ITEMS.map((item, i) => {
+          const isOpen = i === openIndex;
+          return (
+            <button
+              key={item.num}
+              onClick={interactive ? () => handleItemClick(i) : undefined}
+              tabIndex={interactive ? 0 : -1}
+              aria-hidden={interactive ? undefined : true}
+              data-cursor={interactive ? "open" : undefined}
+              style={{
+                width: "100%",
+                textAlign: "left",
+                background: isOpen ? FILLED_CLR : "#FAF5F0",
+                border: `1px solid ${isOpen ? FILLED_CLR : "rgba(200,173,150,0.8)"}`,
+                borderRadius: 10,
+                padding: "14px 16px",
+                transition:
+                  "background 0.55s cubic-bezier(0.16,1,0.3,1), border-color 0.55s cubic-bezier(0.16,1,0.3,1)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span
+                  style={{
+                    flexShrink: 0,
+                    lineHeight: 0,
+                    color: isOpen ? "rgba(245,237,227,0.8)" : "#372314",
+                    transition: "color 0.4s",
+                  }}
+                >
+                  <item.Icon />
+                </span>
+                <span
+                  style={{
+                    flex: 1,
+                    fontFamily: "Cormorant Garamond, Georgia, serif",
+                    fontSize: 15.5,
+                    fontWeight: isOpen ? 600 : 500,
+                    color: isOpen ? "#FAF5F0" : "#1E0E06",
+                    transition: "color 0.4s",
+                  }}
+                >
+                  {item.title}
+                </span>
+                <span
+                  style={{
+                    flexShrink: 0,
+                    fontFamily: "Manrope, sans-serif",
+                    fontSize: 12,
+                    fontWeight: 400,
+                    color: isOpen
+                      ? "rgba(245,237,227,0.4)"
+                      : "rgba(122,88,64,0.4)",
+                    letterSpacing: "0.04em",
+                    transition: "color 0.4s",
+                  }}
+                >
+                  {item.num}
+                </span>
+              </div>
+              <div
+                style={{
+                  overflow: "hidden",
+                  maxHeight: isOpen ? 120 : 0,
+                  opacity: isOpen ? 1 : 0,
+                  transition:
+                    "max-height 0.55s cubic-bezier(0.16,1,0.3,1), opacity 0.4s cubic-bezier(0.16,1,0.3,1)",
+                }}
+              >
+                <p
+                  style={{
+                    marginTop: 10,
+                    fontFamily: "Manrope, sans-serif",
+                    fontSize: 12.5,
+                    fontWeight: 400,
+                    color: "rgba(245,237,227,0.65)",
+                    lineHeight: 1.65,
+                  }}
+                >
+                  {item.desc}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+
   const dotFilled = (i: number) =>
     progress >= (i === 0 ? 0 : i / (YEARS.length - 1) - 0.01);
 
@@ -159,13 +300,13 @@ export default function KitchenComparison() {
   const cursorTop = DOT_D / 2 + trackLen * progress;
 
   return (
-    <section className="bg-bg-warm px-5 py-14 md:px-14 md:py-18">
+    <section className="bg-beige px-5 py-14 md:px-14 md:py-18">
       <div className="mx-auto max-w-[1280px]">
         <div className="kc-grid">
           {/* Timeline — desktop only */}
           <div
             className="kc-timeline relative"
-            style={{ height: colH ?? "auto", minHeight: 300 }}
+            style={{ height: colH ?? "auto" }}
           >
             <div
               style={{
@@ -284,261 +425,189 @@ export default function KitchenComparison() {
             </div>
           </div>
 
-          {/* Heading + intro */}
+          {/* Heading — sits above the video's own column */}
           <div className="kc-heading">
             <h2
               style={{
                 fontFamily: "Cormorant Garamond, Georgia, serif",
                 fontSize: "clamp(1.9rem,5vw,2.6rem)",
-                fontWeight: 500,
                 lineHeight: 1.1,
                 letterSpacing: "-0.01em",
-                color: "#1E0E06",
-                marginBottom: 10,
               }}
             >
-              Wood V/s Stone
+              <span style={{ fontWeight: 300, color: "rgba(30,14,6,0.4)" }}>
+                Local kitchen vs.{" "}
+              </span>
+              <span style={{ fontWeight: 600, color: "#1E0E06" }}>
+                Ishaan kitchen.
+              </span>
             </h2>
-            <p
-              className="md:max-w-[340px]"
-              style={{
-                fontFamily: "Manrope, sans-serif",
-                fontSize: 14,
-                fontWeight: 400,
-                color: "#7A5840",
-                lineHeight: 1.6,
-              }}
-            >
-              This is how a conventional wooden kitchen and a stone kitchen
-              behave after some time.
-            </p>
           </div>
 
-          {/* Video */}
+          {/* Video — its top edge is what the timeline and right column align to */}
           <div className="kc-video">
             <div
-              ref={videoWrapRef}
-              style={{
-                position: "relative",
-                aspectRatio: "16 / 11",
-                borderRadius: 8,
-                overflow: "hidden",
-                background: "#111",
-              }}
+              className="kc-video-box"
+              style={
+                {
+                  "--kc-h-box": colH ? `${colH}px` : undefined,
+                } as CSSProperties
+              }
             >
-              <video
-                ref={setVideoRef}
-                src={kitchenVideo}
-                autoPlay
-                muted
-                loop
-                playsInline
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
-                }}
-              />
-              <button
-                onClick={toggleMute}
-                aria-label={muted ? "Unmute" : "Mute"}
-                data-cursor="open"
-                style={{
-                  position: "absolute",
-                  top: 12,
-                  right: 12,
-                  width: 36,
-                  height: 36,
-                  borderRadius: "50%",
-                  background: "rgba(245,237,227,0.88)",
-                  backdropFilter: "blur(6px)",
-                  border: "1px solid rgba(255,255,255,0.45)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {muted ? (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E0E06"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <line x1="23" y1="9" x2="17" y2="15" />
-                    <line x1="17" y1="9" x2="23" y2="15" />
-                  </svg>
-                ) : (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E0E06"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                  </svg>
-                )}
-              </button>
-            </div>
-            <div style={{ display: "flex", marginTop: 10 }}>
-              {["Wood kitchen", "Stone kitchen"].map((l) => (
-                <span
-                  key={l}
-                  style={{
-                    flex: 1,
-                    textAlign: "center",
-                    fontFamily: "Manrope, sans-serif",
-                    fontSize: 13,
-                    fontWeight: 400,
-                    color: "#7A5840",
-                  }}
-                >
-                  {l}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Accordion */}
-          <div
-            className="kc-accordion flex flex-col gap-2.5"
-            style={
-              {
-                "--kc-h": colH ? `${colH}px` : undefined,
-              } as CSSProperties
-            }
-          >
-            {ITEMS.map((item, i) => {
-              const isOpen = i === activeItem;
-              return (
-                <button
-                  key={item.num}
-                  onClick={() => handleItemClick(i)}
-                  data-cursor="open"
+                <video
+                  ref={setVideoRef}
+                  src={kitchenVideo}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
                   style={{
                     width: "100%",
-                    textAlign: "left",
-                    background: isOpen ? FILLED_CLR : "#FAF5F0",
-                    border: `1px solid ${isOpen ? FILLED_CLR : "rgba(200,173,150,0.8)"}`,
-                    borderRadius: 10,
-                    padding: "14px 16px",
-                    transition:
-                      "background 0.55s cubic-bezier(0.16,1,0.3,1), border-color 0.55s cubic-bezier(0.16,1,0.3,1)",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                  }}
+                />
+                <button
+                  onClick={toggleMute}
+                  aria-label={muted ? "Unmute" : "Mute"}
+                  data-cursor="open"
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    right: 12,
+                    width: 36,
+                    height: 36,
+                    borderRadius: "50%",
+                    background: "rgba(245,237,227,0.88)",
+                    backdropFilter: "blur(6px)",
+                    border: "1px solid rgba(255,255,255,0.45)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span
-                      style={{
-                        flexShrink: 0,
-                        lineHeight: 0,
-                        color: isOpen ? "rgba(245,237,227,0.8)" : "#372314",
-                        transition: "color 0.4s",
-                      }}
+                  {muted ? (
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#1E0E06"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      <item.Icon />
-                    </span>
-                    <span
-                      style={{
-                        flex: 1,
-                        fontFamily: "Cormorant Garamond, Georgia, serif",
-                        fontSize: 15.5,
-                        fontWeight: isOpen ? 600 : 500,
-                        color: isOpen ? "#FAF5F0" : "#1E0E06",
-                        transition: "color 0.4s",
-                      }}
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <line x1="23" y1="9" x2="17" y2="15" />
+                      <line x1="17" y1="9" x2="23" y2="15" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#1E0E06"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      {item.title}
-                    </span>
-                    <span
-                      style={{
-                        flexShrink: 0,
-                        fontFamily: "Manrope, sans-serif",
-                        fontSize: 12,
-                        fontWeight: 400,
-                        color: isOpen
-                          ? "rgba(245,237,227,0.4)"
-                          : "rgba(122,88,64,0.4)",
-                        letterSpacing: "0.04em",
-                        transition: "color 0.4s",
-                      }}
-                    >
-                      {item.num}
-                    </span>
-                  </div>
-                  <div
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+              <div style={{ display: "flex", marginTop: 10 }}>
+                {["Local Kitchen", "Ishaan Kitchen"].map((l, i) => (
+                  <span
+                    key={l}
                     style={{
-                      overflow: "hidden",
-                      maxHeight: isOpen ? 120 : 0,
-                      opacity: isOpen ? 1 : 0,
-                      transition:
-                        "max-height 0.55s cubic-bezier(0.16,1,0.3,1), opacity 0.4s cubic-bezier(0.16,1,0.3,1)",
+                      flex: 1,
+                      textAlign: "center",
+                      fontFamily: "Manrope, sans-serif",
+                      fontSize: 13,
+                      fontWeight: i === 0 ? 400 : 600,
+                      color: i === 0 ? "rgba(122,88,64,0.5)" : "#1E0E06",
                     }}
                   >
-                    <p
-                      style={{
-                        marginTop: 10,
-                        fontFamily: "Manrope, sans-serif",
-                        fontSize: 12.5,
-                        fontWeight: 400,
-                        color: "rgba(245,237,227,0.65)",
-                        lineHeight: 1.65,
-                      }}
-                    >
-                      {item.desc}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
+                    {l}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+          {/* Right: subtext + accordion — height follows the ghost-measured max below, not its own live content */}
+          <div className="kc-right">
+            {renderRightContent(activeItem, true)}
           </div>
         </div>
       </div>
 
+      {/* Hidden, off-screen: one copy per card forced open, used only to
+          measure the tallest the right column can ever get (see ghostRefs). */}
+      {[0, 1, 2].map((gi) => (
+        <div
+          key={gi}
+          aria-hidden="true"
+          ref={(el) => {
+            ghostRefs.current[gi] = el;
+          }}
+          className="kc-right"
+          style={{
+            position: "absolute",
+            visibility: "hidden",
+            pointerEvents: "none",
+            top: 0,
+            left: -99999,
+            width: 390,
+          }}
+        >
+          {renderRightContent(gi, false)}
+        </div>
+      ))}
+
       <style>{`
         .kc-grid {
           display: grid;
-          gap: 24px;
+          row-gap: 10px;
+          column-gap: 24px;
           grid-template-columns: 1fr;
-          grid-template-areas: "heading" "video" "accordion";
+          grid-template-areas: "heading" "video" "right";
         }
         .kc-timeline { display: none; }
-        .kc-video { grid-area: video; }
         .kc-heading { grid-area: heading; }
-        .kc-accordion { grid-area: accordion; }
+        .kc-video { grid-area: video; }
+        .kc-video-box {
+          position: relative;
+          border-radius: 8px;
+          overflow: hidden;
+          background: #111;
+          aspect-ratio: 16 / 11;
+        }
+        .kc-right { grid-area: right; display: flex; flex-direction: column; gap: 24px; }
         @media (min-width: 768px) {
           .kc-grid {
-            gap: 28px;
+            row-gap: 10px;
+            column-gap: 28px;
             align-items: start;
             grid-template-columns: ${COL_W}px 1fr 390px;
+            grid-template-rows: auto auto;
             grid-template-areas:
-              "timeline video heading"
-              "timeline video accordion";
+              ".        heading ."
+              "timeline video    right";
           }
-          .kc-timeline { display: block; }
-          /* Span the full video height (both rows) and center within it,
-             so the description box aligns with the video's vertical
-             midpoint regardless of the heading's height above it. */
-          .kc-accordion {
-            grid-column: 3 / 4;
-            grid-row: 1 / 3;
-            align-self: start;
-            height: var(--kc-h, auto);
-            justify-content: center;
-            pointer-events: none;
+          .kc-timeline { display: block; grid-area: timeline; }
+          /* Video height follows the right column's natural content height,
+             instead of the right column stretching to match a tall video. */
+          .kc-video-box {
+            aspect-ratio: auto;
+            height: var(--kc-h-box, auto);
+            transition: height 0.3s ease;
           }
-          .kc-accordion > button { pointer-events: auto; }
+          .kc-right { justify-content: flex-start; }
         }
       `}</style>
     </section>

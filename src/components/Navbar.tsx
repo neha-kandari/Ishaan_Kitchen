@@ -15,8 +15,9 @@ function getSolidThreshold() {
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "Our Story" },
-  { href: "/calculator", label: "Price Calculator" },
+  { href: "/calculator", label: "Calculator" },
+  { href: "/about", label: "About Us" },
+  { href: "/fixtures", label: "Fixtures" },
 ];
 
 export default function Navbar() {

@@ -1,106 +1,83 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Reveal from "@/components/Reveal";
 import ZoomImage from "@/components/ZoomImage";
 import { unsplash } from "@/lib/images";
 
-const WORDS = ["Precision.", "Material.", "Wellness.", "You."];
-
-const FACTS = [
-  { n: "12+", label: "Years of Craft" },
-  { n: "480+", label: "Kitchens Delivered" },
-  { n: "10-Yr", label: "Structural Warranty" },
-];
-
-const PILLARS = [
-  { icon: "◎", text: "Designed around your life — not a catalogue." },
-  { icon: "◈", text: "Stone and solid joinery. Built to outlast trends." },
-  { icon: "◐", text: "One team, from first sketch to final installation." },
+const PRIMARY = [
+  {
+    n: "01",
+    title: "Kitchen Design",
+    desc: "End-to-end kitchens in stone and solid joinery — designed, built and installed by one team.",
+    img: unsplash("1663811397261-916af74a9363", 1000, 750),
+    alt: "Contemporary stone kitchen design",
+  },
+  {
+    n: "02",
+    title: "Wardrobe Design",
+    desc: "Sliding, corner and walk-in wardrobe systems, tailored to your bedroom and how you dress.",
+    img: unsplash("1752407828514-660d6945d392", 1000, 750),
+    alt: "Veneer wardrobe with bronze hardware",
+  },
 ];
 
 export default function BrandStatement() {
-  const [wordIdx, setWordIdx] = useState(0);
-  const [wordVisible, setWordVisible] = useState(true);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setWordVisible(false);
-      setTimeout(() => {
-        setWordIdx((i) => (i + 1) % WORDS.length);
-        setWordVisible(true);
-      }, 320);
-    }, 2000);
-    return () => clearInterval(id);
-  }, []);
-
   return (
-    <section className="border-b border-ink/10 bg-cream py-20 md:py-28">
-      <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
-        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-          <div>
-            <Reveal>
-              <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-stone-text">
-                02 — Our Philosophy
-              </p>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <h2 className="mt-6 font-serif font-light leading-[1.08] text-ink text-[clamp(2.1rem,4.5vw,3.6rem)]">
-                Every kitchen starts with{" "}
-                <span
-                  className="inline-block min-w-[3ch] italic text-ink transition-all duration-300"
-                  style={{
-                    opacity: wordVisible ? 1 : 0,
-                    transform: wordVisible ? "translateY(0)" : "translateY(10px)",
-                  }}
-                >
-                  {WORDS[wordIdx]}
-                </span>
-              </h2>
-            </Reveal>
+    <section className="flex flex-col border-b border-ink/10 bg-cream py-14 md:h-[70vh] md:min-h-[520px] md:py-10">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-6 md:h-full md:px-16 lg:px-24">
+        <div className="mb-7 shrink-0 md:mb-8">
+          <Reveal>
+            <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.3em] text-stone-text">
+              02 — What We Offer
+            </p>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="max-w-[640px] font-serif font-light leading-[1.08] text-ink text-[clamp(2rem,3.8vw,3rem)]">
+              Two crafts. <em>One studio.</em>
+            </h2>
+          </Reveal>
+        </div>
 
-            <div className="mt-10 flex flex-col gap-4">
-              {PILLARS.map((p, i) => (
-                <Reveal key={p.text} delay={0.12 + i * 0.06}>
-                  <div className="flex items-center gap-4">
-                    <span className="shrink-0 text-sm leading-none text-ink">
-                      {p.icon}
-                    </span>
-                    <p className="text-sm leading-relaxed text-stone-text">
-                      {p.text}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <Reveal className="relative aspect-[4/3] w-full overflow-hidden">
-              <ZoomImage
-                src={unsplash("1758565811438-23e44c7c65fa", 900, 680)}
-                alt="Arka kitchen island detail"
-                sizes="(min-width: 768px) 38vw, 100vw"
-              />
-            </Reveal>
-
-            <div className="grid grid-cols-3 bg-beige">
-              {FACTS.map((f, i) => (
-                <Reveal key={f.n} delay={i * 0.06}>
-                  <div
-                    className={`px-4 py-5 ${i < 2 ? "border-r border-ink/15" : ""}`}
+        {/* Primary services */}
+        <div className="grid min-h-0 grid-cols-1 gap-5 md:flex-1 md:grid-cols-2 md:gap-7">
+          {PRIMARY.map((p, i) => (
+            <Reveal
+              key={p.n}
+              delay={i * 0.08}
+              className="group relative aspect-[4/3] cursor-none overflow-hidden rounded-sm md:aspect-auto md:h-full"
+              data-cursor="view"
+            >
+              <div className="img-zoom absolute inset-0 overflow-hidden">
+                <ZoomImage
+                  src={p.img}
+                  alt={p.alt}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 p-7 md:p-9">
+                <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.25em] text-cream/70">
+                  {p.n} — Primary Service
+                </p>
+                <h3 className="mb-2.5 font-serif text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight text-cream">
+                  {p.title}
+                </h3>
+                <p className="mb-4 max-w-[380px] text-[13px] leading-relaxed text-cream/75">
+                  {p.desc}
+                </p>
+                <span className="inline-flex items-center gap-2 border-b border-cream/40 pb-1 text-[11px] font-medium uppercase tracking-[0.2em] text-cream transition-colors duration-300 group-hover:border-cream">
+                  Explore
+                  <svg
+                    width="14"
+                    height="11"
+                    viewBox="0 0 16 12"
+                    fill="none"
+                    className="transition-transform duration-300 group-hover:translate-x-1"
                   >
-                    <p className="font-serif text-xl leading-none text-ink md:text-2xl">
-                      {f.n}
-                    </p>
-                    <p className="mt-2 text-[9px] font-medium uppercase leading-tight tracking-[0.15em] text-stone-text">
-                      {f.label}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
+                    <path d="M0 6h14M9 1l5 5-5 5" stroke="currentColor" strokeWidth="1" />
+                  </svg>
+                </span>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

@@ -1,9 +1,9 @@
 import Hero from "@/components/sections/Hero";
+import AdvancedStatement from "@/components/sections/AdvancedStatement";
 import KitchenComparison from "@/components/sections/KitchenComparison";
 import BrandStatement from "@/components/sections/BrandStatement";
+import MaxStorageSection from "@/components/sections/MaxStorageSection";
 import Marquee from "@/components/sections/Marquee";
-import MaterialReel from "@/components/sections/MaterialReel";
-import StoneBenefits from "@/components/sections/StoneBenefits";
 import NumbersSection from "@/components/sections/NumbersSection";
 import GallerySection from "@/components/sections/GallerySection";
 import ProcessSection from "@/components/sections/ProcessSection";
@@ -15,14 +15,14 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <AdvancedStatement />
       <KitchenComparison />
       <BrandStatement />
+      <MaxStorageSection />
+      <ProcessSection />
       <Marquee />
-      <MaterialReel />
-      <StoneBenefits />
       <NumbersSection />
       <GallerySection />
-      <ProcessSection />
       <ReviewsSection />
       <FaqSection />
       <FinalCTA />
