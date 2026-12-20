@@ -1,21 +1,20 @@
 import Reveal from "@/components/Reveal";
 import ZoomImage from "@/components/ZoomImage";
-import { unsplash } from "@/lib/images";
 
 const PRIMARY = [
   {
     n: "01",
     title: "Kitchen Design",
     desc: "End-to-end kitchens in stone and solid joinery — designed, built and installed by one team.",
-    img: unsplash("1663811397261-916af74a9363", 1000, 750),
-    alt: "Contemporary stone kitchen design",
+    img: "/gallery/kitchen/kitchen-05.jpg",
+    alt: "Modern Ishaan Kitchen with island seating",
   },
   {
     n: "02",
     title: "Wardrobe Design",
     desc: "Sliding, corner and walk-in wardrobe systems, tailored to your bedroom and how you dress.",
-    img: unsplash("1752407828514-660d6945d392", 1000, 750),
-    alt: "Veneer wardrobe with bronze hardware",
+    img: "/gallery/wardrobe/wardrobe-05.jpg",
+    alt: "Walk-in Ishaan wardrobe with backlit glass shutters",
   },
 ];
 
@@ -60,21 +59,9 @@ export default function BrandStatement() {
                 <h3 className="mb-2.5 font-serif text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight text-cream">
                   {p.title}
                 </h3>
-                <p className="mb-4 max-w-[380px] text-[13px] leading-relaxed text-cream/75">
+                <p className="max-w-[380px] text-[13px] leading-relaxed text-cream/75">
                   {p.desc}
                 </p>
-                <span className="inline-flex items-center gap-2 border-b border-cream/40 pb-1 text-[11px] font-medium uppercase tracking-[0.2em] text-cream transition-colors duration-300 group-hover:border-cream">
-                  Explore
-                  <svg
-                    width="14"
-                    height="11"
-                    viewBox="0 0 16 12"
-                    fill="none"
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  >
-                    <path d="M0 6h14M9 1l5 5-5 5" stroke="currentColor" strokeWidth="1" />
-                  </svg>
-                </span>
               </div>
             </Reveal>
           ))}

@@ -179,7 +179,7 @@ export default function KitchenComparison() {
           style={{
             fontFamily: "Cormorant Garamond, Georgia, serif",
             fontSize: "clamp(1.3rem,2.4vw,1.7rem)",
-            fontWeight: 600,
+            fontWeight: 400,
             lineHeight: 1.25,
             letterSpacing: "-0.01em",
             color: "#1E0E06",
@@ -241,7 +241,7 @@ export default function KitchenComparison() {
                     flex: 1,
                     fontFamily: "Cormorant Garamond, Georgia, serif",
                     fontSize: 15.5,
-                    fontWeight: isOpen ? 600 : 500,
+                    fontWeight: 400,
                     color: isOpen ? "#FAF5F0" : "#1E0E06",
                     transition: "color 0.4s",
                   }}
@@ -438,7 +438,7 @@ export default function KitchenComparison() {
               <span style={{ fontWeight: 300, color: "rgba(30,14,6,0.4)" }}>
                 Local kitchen vs.{" "}
               </span>
-              <span style={{ fontWeight: 600, color: "#1E0E06" }}>
+              <span style={{ fontWeight: 400, color: "#1E0E06" }}>
                 Ishaan kitchen.
               </span>
             </h2>
@@ -529,7 +529,7 @@ export default function KitchenComparison() {
                       textAlign: "center",
                       fontFamily: "Manrope, sans-serif",
                       fontSize: 13,
-                      fontWeight: i === 0 ? 400 : 600,
+                      fontWeight: 400,
                       color: i === 0 ? "rgba(122,88,64,0.5)" : "#1E0E06",
                     }}
                   >

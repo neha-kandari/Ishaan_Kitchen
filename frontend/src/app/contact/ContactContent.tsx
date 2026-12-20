@@ -17,22 +17,22 @@ interface FormData {
 }
 
 const studioInfo = [
-  { l: "STUDIO", v: "41 Design District, Sector 44, Gurugram" },
-  { l: "PHONE", v: "+91 98765 43210" },
+  { l: "STUDIO", v: "BR-25, Sector 49, Basement 2, near Karma Hyundai, Noida" },
+  { l: "PHONE", v: "+91 99996 20205" },
   { l: "EMAIL", v: "hello@arka.studio" },
 ];
 
 const locationStrip = [
   {
     l: "STUDIO ADDRESS",
-    v: "41 Design District, Sector 44\nGurugram, Haryana 122003",
+    v: "BR-25, Sector 49, Basement 2, near Karma Hyundai\nNoida, Uttar Pradesh 201304",
   },
   {
     l: "STUDIO HOURS",
     v: "Mon–Sat: 10am – 7pm\nSunday: By appointment",
   },
-  { l: "CONTACT", v: "+91 98765 43210\nhello@arka.studio" },
-  { l: "SHOWROOMS", v: "Gurugram · New Delhi\nMumbai · Bangalore" },
+  { l: "CONTACT", v: "+91 99996 20205\nhello@arka.studio" },
+  { l: "SHOWROOMS", v: "Noida · New Delhi\nGurugram · Bangalore" },
 ];
 
 const inputClass =
@@ -131,9 +131,9 @@ export default function ContactContent() {
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-8">
                 <InViewReveal delay={120}>
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                         Your Name
                       </label>
                       <input
@@ -148,7 +148,7 @@ export default function ContactContent() {
                       />
                     </div>
                     <div>
-                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                         Phone
                       </label>
                       <input
@@ -165,9 +165,9 @@ export default function ContactContent() {
                 </InViewReveal>
 
                 <InViewReveal delay={160}>
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                         Email Address
                       </label>
                       <input
@@ -182,7 +182,7 @@ export default function ContactContent() {
                       />
                     </div>
                     <div>
-                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                         City
                       </label>
                       <input
@@ -200,7 +200,7 @@ export default function ContactContent() {
 
                 <InViewReveal delay={200}>
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                    <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                       Kitchen Type
                     </label>
                     <select
@@ -223,9 +223,9 @@ export default function ContactContent() {
                 </InViewReveal>
 
                 <InViewReveal delay={240}>
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                         Approx. Space (sqm)
                       </label>
                       <input
@@ -239,7 +239,7 @@ export default function ContactContent() {
                       />
                     </div>
                     <div>
-                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                         Budget Range
                       </label>
                       <select
@@ -264,7 +264,7 @@ export default function ContactContent() {
 
                 <InViewReveal delay={280}>
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                    <label className="mb-2 block text-[9px] font-normal uppercase tracking-[0.18em] text-ink-muted">
                       Tell Us More
                     </label>
                     <textarea
@@ -290,7 +290,7 @@ export default function ContactContent() {
                 </InViewReveal>
 
                 <InViewReveal delay={360}>
-                  <p className="text-center text-[9px] font-semibold uppercase leading-[1.6] tracking-[0.18em] text-ink-muted">
+                  <p className="text-center text-[9px] font-normal uppercase leading-[1.6] tracking-[0.18em] text-ink-muted">
                     By submitting this form you agree to be contacted by our
                     studio team.
                     <br />

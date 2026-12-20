@@ -1,8 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { whatsAppLink } from "@/lib/whatsapp";
+
+const BOOK_CONSULTATION_LINK = whatsAppLink(
+  "Hi, I'd like to book a consultation for my kitchen/wardrobe."
+);
 
 /** On the home page the hero is a tall (400vh) scroll-driven sequence —
  * the nav should stay transparent for its whole length, not just the
@@ -15,7 +21,14 @@ function getSolidThreshold() {
 
 const links = [
   { href: "/", label: "Home" },
-  { href: "/calculator", label: "Calculator" },
+  {
+    href: "/calculator",
+    label: "Calculator",
+    children: [
+      { href: "/calculator?type=kitchen", label: "Kitchen Calculator" },
+      { href: "/calculator?type=wardrobe", label: "Wardrobe Calculator" },
+    ],
+  },
   { href: "/about", label: "About Us" },
   { href: "/fixtures", label: "Fixtures" },
 ];
@@ -88,23 +101,16 @@ export default function Navbar() {
           <Link
             href="/"
             data-cursor="open"
-            className="group flex flex-col items-start gap-1.5"
+            className="group flex items-center gap-2.5"
           >
-            <span className="font-serif text-xl italic tracking-[0.04em] transition-opacity duration-300 group-hover:opacity-70">
-              Arka
-            </span>
-            <span
-              className={`relative flex items-center gap-[5px] text-[7px] font-medium tracking-[0.28em] ${
-                transparent ? "text-white/60" : "text-stone-text"
-              }`}
-            >
-              <span
-                className={`h-[3px] w-[3px] rounded-full transition-colors duration-300 ${
-                  transparent ? "bg-white/60" : "bg-accent/70"
-                }`}
-              />
-              KITCHEN STUDIO
-            </span>
+            <Image
+              src="/ishaanKitchenLogo.png"
+              alt="Ishaan Kitchen"
+              width={48}
+              height={48}
+              priority
+              className="h-10 w-10 rounded-full object-contain transition-opacity duration-300 group-hover:opacity-80 md:h-12 md:w-12"
+            />
           </Link>
 
           <nav
@@ -127,30 +133,61 @@ export default function Navbar() {
               }}
             />
             {links.map((l, i) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                ref={(el) => {
-                  linkRefs.current[i] = el;
-                }}
-                onMouseEnter={() => {
-                  setHoveredIdx(i);
-                  measure(linkRefs.current[i]);
-                }}
-                data-cursor="open"
-                className={`relative pb-1 transition-opacity ${
-                  pathname === l.href
-                    ? "opacity-100"
-                    : "opacity-70 hover:opacity-100"
-                }`}
-              >
-                {l.label}
-              </Link>
+              <div key={l.href} className="group relative">
+                <Link
+                  href={l.href}
+                  ref={(el) => {
+                    linkRefs.current[i] = el;
+                  }}
+                  onMouseEnter={() => {
+                    setHoveredIdx(i);
+                    measure(linkRefs.current[i]);
+                  }}
+                  data-cursor="open"
+                  className={`relative flex items-center gap-1.5 pb-1 transition-opacity ${
+                    pathname === l.href
+                      ? "opacity-100"
+                      : "opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  {l.label}
+                  {l.children && (
+                    <svg
+                      width="8"
+                      height="6"
+                      viewBox="0 0 8 6"
+                      fill="none"
+                      className="transition-transform duration-300 group-hover:rotate-180"
+                    >
+                      <path d="M1 1l3 3 3-3" stroke="currentColor" strokeWidth="1.2" />
+                    </svg>
+                  )}
+                </Link>
+
+                {l.children && (
+                  <div className="invisible absolute left-1/2 top-full z-10 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
+                    <div className="flex flex-col gap-0.5 whitespace-nowrap rounded-xl border border-ink/10 bg-cream py-2 shadow-[0_8px_30px_rgba(30,14,6,0.12)]">
+                      {l.children.map((c) => (
+                        <Link
+                          key={c.href}
+                          href={c.href}
+                          data-cursor="open"
+                          className="px-5 py-2 text-[13px] text-ink/75 transition-colors hover:bg-beige/40 hover:text-ink"
+                        >
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             ))}
           </nav>
 
-          <Link
-            href="/calculator"
+          <a
+            href={BOOK_CONSULTATION_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
             data-cursor="open"
             className={`group hidden items-center gap-2 rounded-full border px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors md:inline-flex ${
               transparent
@@ -162,7 +199,7 @@ export default function Navbar() {
             <span className="inline-block max-w-0 overflow-hidden opacity-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:ml-0.5 group-hover:max-w-[14px] group-hover:opacity-100">
               →
             </span>
-          </Link>
+          </a>
 
           <button
             type="button"
@@ -206,22 +243,42 @@ export default function Navbar() {
         >
           <div className="flex flex-col gap-4">
             {links.map((l, i) => (
-              <Link
+              <div
                 key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="text-left font-serif text-3xl font-light text-ink transition-opacity duration-300"
                 style={{
                   opacity: open ? 1 : 0,
                   transitionDelay: open ? `${150 + i * 60}ms` : "0ms",
                 }}
+                className="transition-opacity duration-300"
               >
-                {l.label}
-              </Link>
+                <Link
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="text-left font-serif text-3xl font-light text-ink"
+                >
+                  {l.label}
+                </Link>
+                {l.children && (
+                  <div className="mt-2 flex flex-col gap-2">
+                    {l.children.map((c) => (
+                      <Link
+                        key={c.href}
+                        href={c.href}
+                        onClick={() => setOpen(false)}
+                        className="text-left text-sm text-stone-text"
+                      >
+                        {c.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
-          <Link
-            href="/calculator"
+          <a
+            href={BOOK_CONSULTATION_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => setOpen(false)}
             className="w-fit bg-ink px-8 py-4 text-[11px] font-medium uppercase tracking-widest text-cream transition-opacity duration-300"
             style={{
@@ -230,7 +287,7 @@ export default function Navbar() {
             }}
           >
             Book Consultation
-          </Link>
+          </a>
         </div>
       </div>
     </Fragment>

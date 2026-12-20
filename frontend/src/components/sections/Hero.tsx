@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, Observer } from "@/lib/gsap";
 
-// Four clips, chained end-to-end. Each clip's own end-frame was generated
-// to exactly match the next clip's start-frame, so the hard swap between
-// them at each "ended" event is invisible — it reads as one continuous
-// film, not four stitched files. Desktop-only: phones use a single
+// Clips chained end-to-end for the scroll-scrubbed walkthrough. The hard
+// swap between them at each "ended" event reads as one continuous film,
+// not several stitched files, as long as each clip's end-frame lines up
+// with the next clip's start-frame. Once the forward walkthrough reaches
+// the end, the sequence finishes there — no backward retrace.
+// Desktop-only: phones use a single
 // pre-edited clip instead (see MOBILE_CLIP_SOURCES). It's a landscape
 // ~1276×720 clip, so on a tall phone screen there is no crop-free way to
 // have it fill the full viewport height — forcing that would mean either
@@ -18,13 +20,13 @@ import { gsap, Observer } from "@/lib/gsap";
 // It autoplays the moment it loads and loops continuously — no scroll
 // gesture, and it never stops.
 const DESKTOP_CLIP_SOURCES = [
-  "/kitchen-transformation/seg1.mp4",
-  "/kitchen-transformation/seg2.mp4",
-  "/kitchen-transformation/seg3.mp4",
-  "/kitchen-transformation/seg4.mp4",
+  "/videos/v1.mp4",
+  "/videos/v2.mp4",
+  "/videos/v3.mp4",
+  "/videos/v4.mp4",
+  "/videos/v5.mp4",
 ];
 const MOBILE_CLIP_SOURCES = ["/transformation.mp4"];
-const POSTER_SRC = "/kitchen-transformation/frame-1.png";
 
 // Mirrors the Tailwind `md` breakpoint used below to swap the two clip
 // groups, so the scroll-scrub logic wires itself to whichever group is
@@ -136,11 +138,10 @@ export default function Hero() {
       };
     }
 
-    // ── Desktop: scroll-driven scrub across the four stitched clips ──
-    // The whole sequence is divided into this many chunks, so a single
-    // scroll gesture (one mouse-wheel notch, one touch flick) always plays
-    // exactly one quarter of the total footage — the sequence completes in
-    // ~4 scrolls regardless of how long the combined clips run.
+    // ── Desktop: scroll-driven scrub across the seven stitched clips ──
+    // The forward walkthrough is divided into this many chunks, so a
+    // single scroll gesture (one mouse-wheel notch, one touch flick)
+    // always plays a small, consistent slice of footage.
     const SCROLL_STEPS = 4;
 
     // Real playback, just faster — muted video has no audio pitch to worry
@@ -181,7 +182,9 @@ export default function Hero() {
       else clip.addEventListener("loadedmetadata", computeOffsets, { once: true });
     });
 
+    // Progress through the clip array, in seconds.
     const elapsed = () => offsets[activeIndex] + clips[activeIndex].currentTime;
+    const grandTotal = () => totalDuration;
 
     const finishSequence = () => {
       if (finished) return;
@@ -192,9 +195,9 @@ export default function Hero() {
     };
 
     // Lets an impatient visitor bypass the scroll-driven scrub entirely:
-    // jump straight to the last clip's final frame (the fully-built
-    // kitchen), reveal the end copy/CTA, and hand scroll back to the
-    // page so the rest of the site is reachable immediately.
+    // jump straight to the last clip's final frame (the wardrobe), reveal
+    // the end copy/CTA, and hand scroll back to the page so the rest of
+    // the site is reachable immediately.
     let finalFrameHandler: (() => void) | null = null;
     const skipToEnd = () => {
       if (finished) return;
@@ -231,10 +234,12 @@ export default function Hero() {
 
     // Advancing to the next clip only auto-plays it if the current chunk
     // hasn't reached its target yet — otherwise it sits paused on its
-    // first frame until the next scroll gesture starts a new chunk.
+    // first frame until the next scroll gesture starts a new chunk. Once
+    // the last clip (the wardrobe) finishes, the sequence ends there.
     const advance = (index: number) => () => {
       const next = index + 1;
       if (next >= clips.length) {
+        chunkActive = false;
         finishSequence();
         return;
       }
@@ -255,7 +260,6 @@ export default function Hero() {
       if (elapsed() >= chunkTarget - 0.01) {
         clips[activeIndex].pause();
         chunkActive = false;
-        if (elapsed() >= totalDuration - 0.05) finishSequence();
       }
     };
     const timeUpdateHandlers = clips.map((_, i) => onTimeUpdate(i));
@@ -277,7 +281,7 @@ export default function Hero() {
         clips[activeIndex].play().catch(() => {});
         return;
       }
-      chunkTarget = Math.min(totalDuration, elapsed() + totalDuration / SCROLL_STEPS);
+      chunkTarget = Math.min(grandTotal(), elapsed() + grandTotal() / SCROLL_STEPS);
       chunkActive = true;
       clips[activeIndex].play().catch(() => {});
     };
@@ -326,7 +330,6 @@ export default function Hero() {
             }}
             className="block aspect-[1276/720] w-full object-cover"
             src={src}
-            poster={i === 0 ? POSTER_SRC : undefined}
             muted
             autoPlay
             loop
@@ -356,7 +359,6 @@ export default function Hero() {
               }}
               className="absolute inset-0 h-full w-full object-cover"
               src={src}
-              poster={i === 0 ? POSTER_SRC : undefined}
               muted
               playsInline
               preload="none"
@@ -384,7 +386,7 @@ export default function Hero() {
           className="absolute inset-0 z-10 flex items-center justify-center px-6 text-center"
         >
           <h1 className="max-w-2xl font-serif font-light italic leading-[1.1] text-white text-[clamp(1.9rem,5.2vw,3.5rem)]">
-            Scroll to watch your modular kitchen take shape.
+            Scroll to walk through a home we built.
           </h1>
         </div>
 

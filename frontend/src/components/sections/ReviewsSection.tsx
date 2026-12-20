@@ -66,28 +66,92 @@ function Stars({ size = 11 }: { size?: number }) {
   );
 }
 
-export default function ReviewsSection() {
-  const [paused, setPaused] = useState(false);
-  const cards = [...REVIEWS, ...REVIEWS];
+function ReviewCard({
+  review,
+  featured,
+}: {
+  review: (typeof REVIEWS)[number];
+  featured: boolean;
+}) {
+  if (featured) {
+    return (
+      <div className="relative flex h-full w-[300px] shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-ink px-8 py-9 sm:w-[340px]">
+        <span className="pointer-events-none absolute right-6 top-2 select-none font-serif text-[110px] leading-none text-cream/[0.06]">
+          &rdquo;
+        </span>
+        <div>
+          <div className="mb-5">
+            <Stars size={13} />
+          </div>
+          <blockquote className="font-serif text-xl italic leading-snug text-cream">
+            &ldquo;{review.quote}&rdquo;
+          </blockquote>
+        </div>
+        <div className="mt-7 flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream">
+            <span className="text-[10px] font-normal tracking-[0.04em] text-ink">
+              {review.avatar}
+            </span>
+          </div>
+          <div>
+            <p className="text-[12.5px] font-medium text-cream">{review.name}</p>
+            <p className="text-[9.5px] tracking-[0.1em] text-cream/50">
+              {review.project} · {review.city}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <section className="overflow-hidden border-t border-stone bg-cream py-16 md:py-24">
+    <div className="flex h-full w-[300px] shrink-0 flex-col justify-between rounded-xl border border-stone/50 bg-beige/40 px-7 py-8 transition-colors duration-300 hover:border-ink/25 sm:w-[340px]">
+      <div>
+        <div className="mb-5">
+          <Stars />
+        </div>
+        <blockquote className="font-serif text-[16px] italic leading-relaxed text-ink">
+          &ldquo;{review.quote}&rdquo;
+        </blockquote>
+      </div>
+      <div className="mt-7 flex items-center gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink">
+          <span className="text-[10px] font-normal tracking-[0.04em] text-cream">
+            {review.avatar}
+          </span>
+        </div>
+        <div>
+          <p className="text-[12.5px] font-medium text-ink">{review.name}</p>
+          <p className="text-[9.5px] tracking-[0.1em] text-stone-text">
+            {review.project} · {review.city}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ReviewsSection() {
+  const [paused, setPaused] = useState(false);
+  const tiles = [...REVIEWS, ...REVIEWS];
+  const duration = REVIEWS.length * 6;
+
+  return (
+    <section className="border-t border-stone bg-cream py-16 md:py-24">
       <style>{`
-        @keyframes reviewsScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes reviewsScrollX { from { transform: translateX(0); } to { transform: translateX(-50%); } }
       `}</style>
 
-      <div className="mx-auto mb-8 max-w-[1600px] px-6 md:mb-12 md:px-16 lg:px-24">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Reveal>
-              <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.3em] text-stone-text">
-                08 — Client Reviews
-              </p>
-              <h2 className="font-serif font-light leading-[1.02] text-ink text-[clamp(1.9rem,4vw,3.4rem)]">
-                Heard from <em>our clients.</em>
-              </h2>
-            </Reveal>
-          </div>
+      <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-14">
+          <Reveal>
+            <p className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.3em] text-stone-text">
+              08 — Client Reviews
+            </p>
+            <h2 className="font-serif font-light leading-[1.02] text-ink text-[clamp(1.9rem,4vw,3.4rem)]">
+              Heard from <em>our clients.</em>
+            </h2>
+          </Reveal>
           <Reveal delay={0.1}>
             <div className="text-right">
               <p className="font-serif text-4xl leading-none text-ink">5.0</p>
@@ -102,51 +166,30 @@ export default function ReviewsSection() {
         </div>
       </div>
 
+      {/* Continuous horizontal marquee — full-bleed so cards can fade out
+      past the edge of the viewport rather than the content container.
+      Duplicated once for a seamless -50% loop; alternating pause on
+      hover so a visitor can actually read a card. */}
       <div
         className="overflow-hidden"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
+          maskImage:
+            "linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
+        }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
         <div
-          className="flex w-max gap-[3px]"
+          className="flex w-max gap-5 px-6 md:gap-6 md:px-16 lg:px-24"
           style={{
-            animation: "reviewsScroll 38s linear infinite",
+            animation: `reviewsScrollX ${duration}s linear infinite`,
             animationPlayState: paused ? "paused" : "running",
           }}
         >
-          {cards.map((r, i) => (
-            <div
-              key={i}
-              className={`relative w-[380px] shrink-0 overflow-hidden px-10 pb-9 pt-10 ${
-                i % 3 === 0 ? "bg-cream" : i % 3 === 1 ? "bg-beige/50" : "bg-stone/60"
-              }`}
-            >
-              <span className="pointer-events-none absolute right-6 top-3 select-none font-serif text-[110px] leading-none text-ink/[0.09]">
-                &rdquo;
-              </span>
-
-              <div className="mb-5">
-                <Stars />
-              </div>
-
-              <blockquote className="mb-7 font-serif text-[16.5px] italic leading-relaxed text-ink">
-                &ldquo;{r.quote}&rdquo;
-              </blockquote>
-
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink">
-                  <span className="text-[10px] font-semibold tracking-[0.04em] text-cream">
-                    {r.avatar}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-[12.5px] font-medium text-ink">{r.name}</p>
-                  <p className="text-[9.5px] tracking-[0.1em] text-stone-text">
-                    {r.project} · {r.city}
-                  </p>
-                </div>
-              </div>
-            </div>
+          {tiles.map((r, i) => (
+            <ReviewCard key={`${r.name}-${i}`} review={r} featured={i % REVIEWS.length === 0} />
           ))}
         </div>
       </div>

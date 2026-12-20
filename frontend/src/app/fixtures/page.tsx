@@ -2,118 +2,160 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import InViewReveal from "@/components/InViewReveal";
+import FixtureGallery, { type FixtureCategory } from "@/components/FixtureGallery";
 import { unsplash } from "@/lib/images";
 
 export const metadata: Metadata = {
   title: "Fixtures | Arka Kitchen Studio",
   description:
-    "Hardware, taps and lighting — the fixtures that finish every Arka kitchen, specified down to the last detail.",
+    "Hardware, hinges and fittings — the fixtures that finish every Ishaan kitchen and wardrobe, specified down to the last detail.",
 };
 
-const fixtureGroups = [
+function fx(type: "kitchen" | "wardrobe", category: string, file: string) {
+  return `/fixtures/${type}/${category}/${file}`;
+}
+
+const kitchenFixtures: FixtureCategory[] = [
   {
-    category: "Hardware",
-    label: "01 — HARDWARE",
-    intro:
-      "Pulls, knobs and edge profiles, cast and finished to our specification. The detail that's touched every day.",
-    items: [
-      {
-        name: "Unlacquered Brass Pull",
-        finish: "Living Patina",
-        origin: "Custom-cast",
-        care: "Allow to patina naturally. Clean with dry cloth.",
-        desc: "A hardware piece that transforms over time — the mark of a kitchen that has been lived in.",
-        img: unsplash("1619976553860-b7ffbe9a093b", 500, 600),
-        alt: "Brass cabinet hardware detail",
-      },
-      {
-        name: "Brushed Steel Edge Pull",
-        finish: "Linear Brush",
-        origin: "Custom-fabricated",
-        care: "Wipe in direction of grain. Mild detergent.",
-        desc: "A near-invisible profile for handle-free cabinetry — precision over ornament.",
-        img: unsplash("1603323978104-4c1c0d1bfc72", 500, 600),
-        alt: "Brushed steel edge pull detail",
-      },
-      {
-        name: "Knurled Brass Knob",
-        finish: "Satin",
-        origin: "Custom-cast",
-        care: "Wipe clean with soft, dry cloth.",
-        desc: "A tactile grip with a fine knurled texture — a quiet, deliberate accent.",
-        img: unsplash("1639405069836-f82aa6dcb900", 500, 600),
-        alt: "Knurled brass cabinet knob",
-      },
+    slug: "pantry-systems",
+    label: "Pantry Systems",
+    blurb: "Tall-unit pull-out pantries that bring every shelf within reach.",
+    images: [
+      { src: fx("kitchen", "pantry-systems", "LEGRABOX-SPACE-TOWER__72000.webp"), alt: "Tall pantry pull-out system" },
+      { src: fx("kitchen", "pantry-systems", "Untitleddesign_4_8da836f4-3d8c-4aa8-9e0d-6237ba658082.jpg.webp"), alt: "Pantry storage tower detail" },
+      { src: fx("kitchen", "pantry-systems", "product.jpeg"), alt: "Pantry pull-out basket system" },
     ],
   },
   {
-    category: "Taps & Sinks",
-    label: "02 — TAPS & SINKS",
-    intro:
-      "Precision-engineered mixers and basins, chosen for how they perform at the sink every single day.",
-    items: [
-      {
-        name: "Arc Pull-Down Mixer",
-        finish: "Brushed Gunmetal",
-        origin: "Germany",
-        care: "Wipe dry after use. Avoid abrasive cleaners.",
-        desc: "A single sweeping arc with a pull-down spray head — built for a working kitchen.",
-        img: unsplash("1671197244266-73129c97c096", 500, 600),
-        alt: "Kitchen mixer tap over a stone sink",
-      },
-      {
-        name: "Undermount Stone Basin",
-        finish: "Honed",
-        origin: "Custom-fabricated",
-        care: "Seal annually. Rinse after acidic spills.",
-        desc: "A basin cut from the same slab as the counter — an uninterrupted surface.",
-        img: unsplash("1758448755927-e5c5ae14790c", 500, 600),
-        alt: "Stone undermount sink in a kitchen island",
-      },
-      {
-        name: "Filtered Water Tap",
-        finish: "Matte Black",
-        origin: "Custom-fabricated",
-        care: "Replace filter cartridge biannually.",
-        desc: "Instant filtered water at the counter — a second tap set flush beside the mixer.",
-        img: unsplash("1663811396777-05505d999151", 500, 600),
-        alt: "Matte black filtered water tap",
-      },
+    slug: "bottle-pull-out",
+    label: "Bottle Pull-Out",
+    blurb: "Slim pull-out racks built into base units for bottles and jars.",
+    images: [
+      { src: fx("kitchen", "bottle-pull-out", "BOX1890_AA_FOT_FO_BAU_-SALL_-APR6I_-V1_16-9.jpg"), alt: "Base unit bottle pull-out" },
+      { src: fx("kitchen", "bottle-pull-out", "ChatGPT-Image-May-29-2026-11_14_05-AM-1000x1000.png"), alt: "Bottle pull-out rack rendering" },
+      { src: fx("kitchen", "bottle-pull-out", "hettich-bottle-pullout-sizes-bangalore.jpg.webp"), alt: "Bottle pull-out size options" },
     ],
   },
   {
-    category: "Lighting",
-    label: "03 — LIGHTING",
-    intro:
-      "Layered illumination — task, ambient and accent — specified room by room, never an afterthought.",
-    items: [
-      {
-        name: "Linear Under-Cabinet LED",
-        finish: "Warm White, 2700K",
-        origin: "Custom-specified",
-        care: "No maintenance. Dimmable via wall control.",
-        desc: "Continuous task lighting along every counter run, concealed behind the cabinet lip.",
-        img: unsplash("1758565811438-23e44c7c65fa", 500, 600),
-        alt: "Under-cabinet lighting on a kitchen counter",
-      },
-      {
-        name: "Brass Pendant Cluster",
-        finish: "Aged Brass",
-        origin: "Custom-fabricated",
-        care: "Dust with soft cloth. Allow natural patina.",
-        desc: "A trio of pendants over the island — the single decorative gesture in the room.",
-        img: unsplash("1643949915134-73a4c880f7c7", 500, 600),
-        alt: "Brass pendant lights over a kitchen island",
-      },
-      {
-        name: "Recessed Accent Downlight",
-        finish: "Matte Black Trim",
-        origin: "Custom-specified",
-        care: "No maintenance. Integrated with smart dimming.",
-        desc: "Quiet, recessed accent light that draws the eye to material and texture, not fixtures.",
-        img: unsplash("1722605090433-41d1183a792d", 500, 600),
-        alt: "Recessed accent lighting in a kitchen ceiling",
-      },
+    slug: "corner-system",
+    label: "Corner Systems",
+    blurb: "Carousel and swing-out units that reclaim blind corner space.",
+    images: [
+      { src: fx("kitchen", "corner-system", "388364389magic-corner-kitchen-designs-for-your-home.jpg"), alt: "Magic corner kitchen unit" },
+      { src: fx("kitchen", "corner-system", "Blum-space-corner-f.i.webp"), alt: "Space corner pull-out system" },
+      { src: fx("kitchen", "corner-system", "Untitleddesign_3_599940f8-c503-4aa8-abcf-8bc8182b3036.jpg.webp"), alt: "Corner carousel unit detail" },
+      { src: fx("kitchen", "corner-system", "corner-cabinet-pull-out-system-smart-kitchen-storage-modern-kidney-shaped-shelves-maximizing-space-accessibility-421021022.jpg.webp"), alt: "Kidney-shaped corner shelves" },
+    ],
+  },
+  {
+    slug: "handle-profile",
+    label: "Handle Profiles",
+    blurb: "Gola and edge-pull profiles for a seamless, handle-free face.",
+    images: [
+      { src: fx("kitchen", "handle-profile", "aluminum-handles-500x500.png.webp"), alt: "Aluminium handle profile" },
+      { src: fx("kitchen", "handle-profile", "blogimage148443196zinc-alloy.jpg"), alt: "Zinc alloy handle" },
+      { src: fx("kitchen", "handle-profile", "horizontal-gola-profile-7.webp"), alt: "Horizontal gola profile" },
+      { src: fx("kitchen", "handle-profile", "modular-kitchen-profile-handle.jpg"), alt: "Modular kitchen profile handle" },
+    ],
+  },
+  {
+    slug: "hinges",
+    label: "Hinges",
+    blurb: "Soft-close hinges engineered for a quiet, controlled action.",
+    images: [
+      { src: fx("kitchen", "hinges", "51xIaYY54ZL.jpg"), alt: "Soft-close cabinet hinge" },
+      { src: fx("kitchen", "hinges", "9243043.jpg.webp"), alt: "Concealed cabinet hinge" },
+      { src: fx("kitchen", "hinges", "hettich-sensys-8657i-hinge-wide-angle-165-degree-soft-close-2222369780-o9cxjk1j.jpg.avif"), alt: "Wide-angle 165-degree soft-close hinge" },
+    ],
+  },
+  {
+    slug: "kitchen-drawers",
+    label: "Drawer Systems",
+    blurb: "Full-extension drawer systems with a soft-close glide.",
+    images: [
+      { src: fx("kitchen", "kitchen-drawers", "1200Wx1200H-Atira-FA144-RE-ath-shop.png.jpeg"), alt: "Full-extension drawer system" },
+      { src: fx("kitchen", "kitchen-drawers", "61uZZ4uE2tL._AC_UF1000,1000_QL80_.jpg"), alt: "Soft-close drawer channel" },
+      { src: fx("kitchen", "kitchen-drawers", "ME18652764_AA_FOT_FO_BAU_-SALL_-AMC_-V1_4-3.jpg"), alt: "Deep drawer box system" },
+    ],
+  },
+  {
+    slug: "rolling-shutter",
+    label: "Rolling Shutters",
+    blurb: "Tambour shutters that conceal appliances without swinging doors.",
+    images: [
+      { src: fx("kitchen", "rolling-shutter", "41Mkaj5UxOL._AC_UF894,1000_QL80_.jpg"), alt: "Tambour rolling shutter unit" },
+      { src: fx("kitchen", "rolling-shutter", "75.png"), alt: "Rolling shutter cabinet detail" },
+      { src: fx("kitchen", "rolling-shutter", "76.png"), alt: "Rolling shutter mechanism" },
+      { src: fx("kitchen", "rolling-shutter", "Gemini_Generated_Image_csxm7ccsxm7ccsxm_7_11zon.jpg"), alt: "Appliance garage with rolling shutter" },
+    ],
+  },
+  {
+    slug: "uplifters",
+    label: "Uplifter Systems",
+    blurb: "Lift-up mechanisms for wall units that open with a single hand.",
+    images: [
+      { src: fx("kitchen", "uplifters", "51bN3VgYmEL._AC_UF350,350_QL80_.jpg"), alt: "Wall unit lift-up mechanism" },
+      { src: fx("kitchen", "uplifters", "blum_kla0476_aa_fot_fo_bau_-sall_-aof4_-v1_3-2.jpg"), alt: "Lift-up fitting, folding arm" },
+      { src: fx("kitchen", "uplifters", "blum_kla0496_aa_fot_fo_bau_-sall_-aof4_-v1_4-3.jpg"), alt: "Lift-up fitting detail" },
+      { src: fx("kitchen", "uplifters", "blum_kla0596_aa_fot_fo_bau_-sall_-al_-v1_3-2.jpg"), alt: "Aventos lift system" },
+      { src: fx("kitchen", "uplifters", "blum_kla0645_aa_fot_fo_bau_-sall_-al_-v1_4-3.jpg"), alt: "Aventos lift system, wide" },
+      { src: fx("kitchen", "uplifters", "me59769959_aa_fot_fo_bau_-sall_-amc_-v1_4-3.jpg"), alt: "Wall cabinet uplifter in use" },
+    ],
+  },
+  {
+    slug: "others",
+    label: "Specialty Fittings",
+    blurb: "Cutlery trays, waste bins and small fittings that round out a kitchen.",
+    images: [
+      { src: fx("kitchen", "others", "1-wicker-basket-for-modular-kitchen-pull-out-basket-for-onion-original-imagx8pvqhb2fsby.jpeg.webp"), alt: "Wicker pull-out basket" },
+      { src: fx("kitchen", "others", "41jISgm7UQL.jpg"), alt: "Kitchen cutlery organiser" },
+      { src: fx("kitchen", "others", "610LN+5HhJL._AC_UF894,1000_QL80_.jpg"), alt: "Pull-out waste bin system" },
+      { src: fx("kitchen", "others", "HT_920616100_1a.webp"), alt: "Kitchen fitting accessory" },
+      { src: fx("kitchen", "others", "Kitchen-Pulldown-System-Glass-01.jpg"), alt: "Pull-down glass cabinet system" },
+      { src: fx("kitchen", "others", "dbr-dustbin-22l.jpg"), alt: "Built-in dustbin unit" },
+      { src: fx("kitchen", "others", "kitchen-cutlery-tray.JPG"), alt: "Cutlery tray insert" },
+    ],
+  },
+];
+
+const wardrobeFixtures: FixtureCategory[] = [
+  {
+    slug: "hardware",
+    label: "Hardware & Channels",
+    blurb: "Telescopic channels and running gear built for daily use.",
+    images: [
+      { src: fx("wardrobe", "hardware", "3_Hettich_Quadro_channel_v6_shots_1673ba96-43b4-40b0-9377-92606cff8b9f.webp"), alt: "Telescopic drawer channel" },
+      { src: fx("wardrobe", "hardware", "51xIaYY54ZL.jpg"), alt: "Soft-close wardrobe hinge" },
+      { src: fx("wardrobe", "hardware", "hettich-ka-4532-german-telescopic-channel-soft-close-35kg-zinc.jpg.webp"), alt: "German telescopic soft-close channel" },
+    ],
+  },
+  {
+    slug: "sliding-fittings",
+    label: "Sliding Door Fittings",
+    blurb: "Soft-close sliding door systems for space-efficient wardrobes.",
+    images: [
+      { src: fx("wardrobe", "sliding-fittings", "800x800.webp"), alt: "Sliding wardrobe door fitting" },
+      { src: fx("wardrobe", "sliding-fittings", "Aristo-Crystal-CRL-5.jpeg"), alt: "Crystal sliding door system" },
+      { src: fx("wardrobe", "sliding-fittings", "Topline-L-3Door.jpg"), alt: "Three-door sliding wardrobe track" },
+      { src: fx("wardrobe", "sliding-fittings", "custom-wardrobe-design-bangalore.jpg"), alt: "Custom sliding wardrobe design" },
+      { src: fx("wardrobe", "sliding-fittings", "hettich-double-door-sliding-fitting-500x500.jpg.webp"), alt: "Double-door sliding fitting" },
+      { src: fx("wardrobe", "sliding-fittings", "product-jpeg-250x250.jpg.webp"), alt: "Sliding door fitting hardware" },
+    ],
+  },
+  {
+    slug: "wardrobe-accessories",
+    label: "Wardrobe Accessories",
+    blurb: "Pull-out racks, lifts and baskets that organise every shelf.",
+    images: [
+      { src: fx("wardrobe", "wardrobe-accessories", "14.jpg"), alt: "Wardrobe organiser accessory" },
+      { src: fx("wardrobe", "wardrobe-accessories", "500mm-hettich-9339723-clothes-holder.jpg"), alt: "Pull-out clothes holder" },
+      { src: fx("wardrobe", "wardrobe-accessories", "9339663.jpg.webp"), alt: "Wardrobe pull-out accessory" },
+      { src: fx("wardrobe", "wardrobe-accessories", "9352795-Conero-Kleiderlift-Milieu-shop.jpg"), alt: "Clothes lift mechanism" },
+      { src: fx("wardrobe", "wardrobe-accessories", "Decoration-shelf-1.jpg"), alt: "Wardrobe decoration shelf" },
+      { src: fx("wardrobe", "wardrobe-accessories", "Leather-side-basket-1.jpg"), alt: "Leather-finish side basket" },
+      { src: fx("wardrobe", "wardrobe-accessories", "Trouser-Rack-1.jpg"), alt: "Pull-out trouser rack" },
+      { src: fx("wardrobe", "wardrobe-accessories", "Untitled_design_9a5fcb5e-d8bc-4396-898a-193f5352e03a.jpg.webp"), alt: "Wardrobe accessory detail" },
+      { src: fx("wardrobe", "wardrobe-accessories", "dp-img-1.JPG"), alt: "Wardrobe accessory fitting" },
     ],
   },
 ];
@@ -147,74 +189,19 @@ export default function FixturesPage() {
       </div>
 
       {/* Intro */}
-      <div className="mx-auto max-w-screen-xl px-8 py-20 md:px-16">
+      <div className="mx-auto max-w-screen-xl px-8 pt-20 pb-12 md:px-16">
         <InViewReveal>
           <p className="max-w-[680px] text-body text-[18px] leading-[1.8] text-ink-muted">
-            Hardware, taps and lighting are the last decisions made and the
-            first things touched. Every fixture is specified to our own
-            standard — chosen for how it feels in the hand, how it performs
-            under daily use, and how it ages alongside the kitchen.
+            Hinges, channels, pull-outs and fittings are the last decisions
+            made and the first things touched. Browse the actual hardware we
+            specify — by category, for kitchens and wardrobes alike — and tap
+            any piece for a closer look.
           </p>
         </InViewReveal>
       </div>
 
       {/* Fixture groups */}
-      {fixtureGroups.map((group, gi) => (
-        <section
-          key={group.category}
-          className={`${gi % 2 === 0 ? "bg-bg" : "bg-bg-warm"} py-20`}
-        >
-          <div className="mx-auto max-w-screen-xl px-8 md:px-16">
-            <InViewReveal>
-              <div className="mb-16 flex items-end justify-between border-b border-border pb-8">
-                <div>
-                  <p className="mb-3 text-label text-accent">{group.label}</p>
-                  <h2 className="text-display text-[clamp(1.8rem,3vw,3rem)] text-ink">
-                    {group.category}
-                  </h2>
-                </div>
-                <p className="hidden max-w-[360px] text-body text-sm text-ink-muted md:block">
-                  {group.intro}
-                </p>
-              </div>
-            </InViewReveal>
-
-            <div className="h-scroll-container gap-6 pb-6">
-              {group.items.map((item, i) => (
-                <div
-                  key={item.name}
-                  className="h-scroll-item group w-[min(340px,78vw)] cursor-none"
-                  data-cursor="view"
-                >
-                  <InViewReveal delay={i * 80}>
-                    <div className="img-zoom relative mb-6 aspect-[5/6] overflow-hidden">
-                      <Image
-                        src={item.img}
-                        alt={item.alt}
-                        fill
-                        className="object-cover"
-                        sizes="(min-width: 768px) 340px, 78vw"
-                      />
-                    </div>
-                    <p className="mb-2 text-label text-accent">
-                      {item.finish} · {item.origin}
-                    </p>
-                    <h3 className="mb-3 text-display text-[22px] text-ink">
-                      {item.name}
-                    </h3>
-                    <p className="mb-3 text-body text-sm text-ink-muted">
-                      {item.desc}
-                    </p>
-                    <p className="text-label text-[9px] text-ink-muted opacity-60">
-                      CARE: {item.care}
-                    </p>
-                  </InViewReveal>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ))}
+      <FixtureGallery kitchen={kitchenFixtures} wardrobe={wardrobeFixtures} />
 
       {/* Bottom statement */}
       <section className="section-dark py-40 text-center">

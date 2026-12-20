@@ -1,4 +1,11 @@
-import type { CalculatorConfig, CalculatorKind } from "../types";
+import type {
+  CalculatorKind,
+  CalculatorSettings,
+  KitchenPricingConfig,
+  Lead,
+  PricingConfig,
+  WardrobePricingConfig,
+} from "../types";
 import { clearToken, getToken } from "./auth";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
@@ -24,7 +31,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (res.status === 401) {
     clearToken();
-    window.location.href = "/login";
+    window.location.href = "/admin/login";
     throw new ApiError(401, "Unauthorized");
   }
 
@@ -45,12 +52,35 @@ export function login(username: string, password: string) {
 }
 
 export function getAdminPricing(kind: CalculatorKind) {
-  return request<CalculatorConfig>(`/api/admin/pricing/${kind}`);
+  return request<PricingConfig>(`/api/admin/pricing/${kind}`);
 }
 
-export function putAdminPricing(kind: CalculatorKind, config: Omit<CalculatorConfig, "kind">) {
-  return request<CalculatorConfig>(`/api/admin/pricing/${kind}`, {
+export function putAdminPricing(
+  kind: "kitchen",
+  config: Omit<KitchenPricingConfig, "kind">
+): Promise<KitchenPricingConfig>;
+export function putAdminPricing(
+  kind: "wardrobe",
+  config: Omit<WardrobePricingConfig, "kind">
+): Promise<WardrobePricingConfig>;
+export function putAdminPricing(kind: CalculatorKind, config: Record<string, unknown>) {
+  return request<PricingConfig>(`/api/admin/pricing/${kind}`, {
     method: "PUT",
     body: JSON.stringify(config),
   });
+}
+
+export function getSettings() {
+  return request<CalculatorSettings>("/api/admin/settings");
+}
+
+export function putSettings(settings: CalculatorSettings) {
+  return request<CalculatorSettings>("/api/admin/settings", {
+    method: "PUT",
+    body: JSON.stringify(settings),
+  });
+}
+
+export function getLeads() {
+  return request<Lead[]>("/api/admin/leads");
 }

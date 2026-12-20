@@ -25,7 +25,7 @@ export default function FinalCTA() {
           <p className="mb-8 text-label text-accent">BEGIN YOUR JOURNEY</p>
         </Reveal>
         <Reveal delay={0.08}>
-          <h2 className="mb-7 font-serif font-light leading-[1] tracking-tight text-ink text-[clamp(3rem,6.5vw,7.5rem)]">
+          <h2 className="mb-7 font-serif font-light leading-[1] tracking-tight text-ink text-[clamp(2.4rem,6.5vw,7.5rem)]">
             Let&rsquo;s Design
             <br />
             <em>Your Kitchen.</em>

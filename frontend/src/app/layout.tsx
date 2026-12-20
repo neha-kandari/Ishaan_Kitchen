@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
 import PageTransition from "@/components/PageTransition";
 import ScrollTriggerRefresh from "@/components/ScrollTriggerRefresh";
+import ScrollToTopOnLoad from "@/components/ScrollToTopOnLoad";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Cursor />
         <PageTransition />
         <ScrollTriggerRefresh />
+        <ScrollToTopOnLoad />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

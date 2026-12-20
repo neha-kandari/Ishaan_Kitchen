@@ -1,11 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
 import PricingEditorPage from "./pages/PricingEditorPage";
+import SettingsPage from "./pages/SettingsPage";
+import LeadsPage from "./pages/LeadsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/admin">
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route
@@ -13,6 +15,22 @@ export default function App() {
           element={
             <ProtectedRoute>
               <PricingEditorPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <SettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/leads"
+          element={
+            <ProtectedRoute>
+              <LeadsPage />
             </ProtectedRoute>
           }
         />

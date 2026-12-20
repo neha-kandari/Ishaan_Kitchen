@@ -5,6 +5,10 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { pricingPublicRouter } from "./routes/pricing.public.js";
 import { pricingAdminRouter } from "./routes/pricing.admin.js";
+import { settingsPublicRouter } from "./routes/settings.public.js";
+import { settingsAdminRouter } from "./routes/settings.admin.js";
+import { leadsPublicRouter } from "./routes/leads.public.js";
+import { leadsAdminRouter } from "./routes/leads.admin.js";
 import { authRouter } from "./routes/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
@@ -24,6 +28,10 @@ export function createApp() {
 
   app.use("/api/pricing", pricingPublicRouter);
   app.use("/api/admin/pricing", pricingAdminRouter);
+  app.use("/api/settings", settingsPublicRouter);
+  app.use("/api/admin/settings", settingsAdminRouter);
+  app.use("/api/leads", leadsPublicRouter);
+  app.use("/api/admin/leads", leadsAdminRouter);
   app.use("/api/auth", authRouter);
 
   app.use(notFoundHandler);

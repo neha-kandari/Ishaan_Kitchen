@@ -26,39 +26,46 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-50">
+    <div className="flex min-h-screen items-center justify-center bg-bg px-6">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-8 shadow-sm"
+        className="w-full max-w-sm rounded-2xl border border-stone/40 bg-cream p-9 shadow-[0_1px_24px_rgba(30,14,6,0.06)]"
       >
-        <h1 className="mb-1 text-xl font-semibold">Ishaan Kitchen</h1>
-        <p className="mb-6 text-sm text-neutral-500">Pricing admin</p>
+        <p className="font-serif text-2xl italic leading-none text-ink">Ishaan</p>
+        <p className="mb-7 mt-1.5 flex items-center gap-1.5 text-[10px] font-medium tracking-[0.25em] text-stone-text">
+          <span className="h-[3px] w-[3px] rounded-full bg-accent/70" />
+          PRICING ADMIN
+        </p>
 
-        <label className="mb-3 flex flex-col gap-1 text-sm">
+        <label className="mb-4 flex flex-col gap-1.5 text-sm text-ink">
           Username
           <input
-            className="rounded border border-neutral-300 px-3 py-2"
+            className="rounded-lg border border-stone/50 bg-bg-warm px-3 py-2.5 outline-none transition-colors focus:border-ink"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoFocus
           />
         </label>
-        <label className="mb-4 flex flex-col gap-1 text-sm">
+        <label className="mb-6 flex flex-col gap-1.5 text-sm text-ink">
           Password
           <input
             type="password"
-            className="rounded border border-neutral-300 px-3 py-2"
+            className="rounded-lg border border-stone/50 bg-bg-warm px-3 py-2.5 outline-none transition-colors focus:border-ink"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
 
-        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+        {error && (
+          <p className="mb-5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-lg bg-ink px-3 py-2.5 text-sm font-medium tracking-wide text-cream transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {loading ? "Signing in…" : "Sign in"}
         </button>

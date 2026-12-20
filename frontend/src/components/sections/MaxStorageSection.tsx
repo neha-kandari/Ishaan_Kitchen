@@ -23,7 +23,7 @@ export default function MaxStorageSection() {
   };
 
   return (
-    <section className="border-b border-ink/10 bg-cream py-20 md:py-28">
+    <section className="border-b border-ink/10 bg-beige py-20 md:py-28">
       <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-16">
           <div>

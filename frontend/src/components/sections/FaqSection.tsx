@@ -106,7 +106,7 @@ export default function FaqSection() {
                   </button>
                   <div
                     className="overflow-hidden transition-[max-height] duration-500"
-                    style={{ maxHeight: isOpen ? 300 : 0 }}
+                    style={{ maxHeight: isOpen ? 420 : 0 }}
                   >
                     <p className="max-w-[580px] pb-7 text-[14.5px] leading-[1.8] text-ink-muted">
                       {faq.a}

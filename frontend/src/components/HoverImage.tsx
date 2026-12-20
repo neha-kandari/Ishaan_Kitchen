@@ -19,7 +19,7 @@ export default function HoverImage({
       alt={alt}
       fill
       {...props}
-      className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 ${imageClassName ?? ""}`}
+      className={`h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-110 ${imageClassName ?? ""}`}
     />
   );
 }

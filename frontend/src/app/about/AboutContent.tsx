@@ -59,7 +59,7 @@ const team = [
     name: "Arjun Rao",
     role: "Head of Materials",
     desc: "Former stone specialist with quarries in Rajasthan and Italy. Expert in natural material selection and aging.",
-    img: unsplash("1728745277862-bc0b2d68c50c", 400, 500),
+    img: unsplash("1758598497635-48cbbb1f6555", 400, 500),
     alt: "Arjun Rao portrait",
   },
   {
@@ -129,7 +129,7 @@ export default function AboutContent() {
           </div>
           <InViewReveal delay={150} direction="scale">
             <div
-              className="img-zoom relative aspect-[3/4] w-full cursor-none overflow-hidden"
+              className="img-zoom relative aspect-[4/3] w-full cursor-none overflow-hidden"
               data-cursor="view"
             >
               <Image
@@ -196,7 +196,7 @@ export default function AboutContent() {
                 {v.label}
               </h3>
               <p
-                className={`hidden text-[9px] font-semibold uppercase tracking-[0.18em] transition-colors duration-500 md:block ${
+                className={`hidden text-[9px] font-normal uppercase tracking-[0.18em] transition-colors duration-500 md:block ${
                   hoveredValue !== null ? "text-cream/40" : "text-ink-muted"
                 }`}
               >
@@ -239,10 +239,10 @@ export default function AboutContent() {
                 </p>
               </InViewReveal>
               <InViewReveal delay={300}>
-                <div className="grid grid-cols-3 gap-8 border-t border-border pt-8">
+                <div className="grid grid-cols-3 gap-4 border-t border-border pt-8 sm:gap-8">
                   {craftStats.map(([n, l]) => (
                     <div key={l}>
-                      <p className="mb-1 font-serif font-light leading-none text-ink text-[2.5rem]">
+                      <p className="mb-1 font-serif font-light leading-none text-ink text-[clamp(1.7rem,6vw,2.5rem)]">
                         {n}
                       </p>
                       <p className="text-label text-ink-muted">{l}</p>
@@ -353,8 +353,8 @@ export default function AboutContent() {
           <InViewReveal delay={150}>
             <div className="grid grid-cols-2 gap-px bg-cream/10">
               {commitmentStats.map(({ n, l }) => (
-                <div key={l} className="bg-dark p-8">
-                  <p className="mb-2 font-serif font-light text-accent text-[3rem]">
+                <div key={l} className="bg-dark p-5 md:p-8">
+                  <p className="mb-2 font-serif font-light text-accent text-[clamp(2rem,6vw,3rem)]">
                     {n}
                   </p>
                   <p className="text-label text-cream/50">{l}</p>

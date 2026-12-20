@@ -5,32 +5,69 @@ import type { CalculatorKind } from "../types/calculatorConfig.js";
 
 const KIND_PARAM = z.enum(["kitchen", "wardrobe"]);
 
-const layoutOptionSchema = z.object({
+const woodOptionSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
-  bestFor: z.string().min(1),
   desc: z.string().min(1),
-  walls: z.array(z.string().min(1)).min(1),
-  defaults: z.object({ A: z.number(), B: z.number() }),
+  surchargePerSqft: z.number().min(0),
 });
 
-const packageOptionSchema = z.object({
+const finishOptionSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
-  tier: z.string().min(1),
-  sub: z.string().min(1),
-  tagline: z.string().min(1),
-  rate: z.number().positive(),
-  features: z.array(z.string().min(1)).min(1),
-  img: z.string().min(1),
-  recommended: z.boolean(),
+  desc: z.string().min(1),
+  ratePerSqft: z.number().min(0),
 });
 
-const calculatorConfigBodySchema = z.object({
-  eyebrow: z.string().min(1),
-  layoutWord: z.string().min(1),
-  layouts: z.array(layoutOptionSchema).min(1),
-  packages: z.array(packageOptionSchema).min(1),
+const flatAddOnSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  amount: z.number().min(0),
+});
+
+const rateOptionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  desc: z.string().min(1),
+  ratePerSqft: z.number().min(0),
+  isDefault: z.boolean(),
+});
+
+const infoOptionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  desc: z.string().min(1),
+});
+
+const kitchenLayoutSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  sides: z.array(z.enum(["A", "B", "C"])).min(1),
+});
+
+const heightOptionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  multiplier: z.number().positive(),
+});
+
+const kitchenBodySchema = z.object({
+  layouts: z.array(kitchenLayoutSchema).min(1),
+  heightOptions: z.array(heightOptionSchema).min(1),
+  woodOptions: z.array(woodOptionSchema).min(1),
+  finishOptions: z.array(finishOptionSchema).min(1),
+  drawerBrands: z.array(rateOptionSchema).min(1),
+  tallUnitOptions: z.array(flatAddOnSchema),
+  hingeInfo: infoOptionSchema,
+  extras: z.array(flatAddOnSchema),
+});
+
+const wardrobeBodySchema = z.object({
+  woodOptions: z.array(woodOptionSchema).min(1),
+  finishOptions: z.array(finishOptionSchema).min(1),
+  drawerChannelOptions: z.array(rateOptionSchema).min(1),
+  openingOptions: z.array(infoOptionSchema).min(1),
+  accessories: z.array(flatAddOnSchema),
 });
 
 function assertUniqueIds(items: { id: string }[], label: string) {
@@ -40,10 +77,10 @@ function assertUniqueIds(items: { id: string }[], label: string) {
   }
 }
 
-function assertExactlyOneRecommended(packages: { recommended: boolean }[]) {
-  const count = packages.filter((p) => p.recommended).length;
+function assertExactlyOneDefault(items: { isDefault: boolean }[], label: string) {
+  const count = items.filter((i) => i.isDefault).length;
   if (count !== 1) {
-    throw new Error("Exactly one package must be marked recommended");
+    throw new Error(`Exactly one ${label} must be marked default`);
   }
 }
 
@@ -64,24 +101,38 @@ export async function getPricingByKind(req: Request, res: Response): Promise<voi
 
 export async function putPricingByKind(req: Request, res: Response): Promise<void> {
   const kind = KIND_PARAM.parse(req.params.kind) as CalculatorKind;
-  const body = calculatorConfigBodySchema.parse(req.body);
 
-  assertUniqueIds(body.layouts, "layout");
-  assertUniqueIds(body.packages, "package");
-  assertExactlyOneRecommended(body.packages);
+  if (kind === "kitchen") {
+    const body = kitchenBodySchema.parse(req.body);
+    assertUniqueIds(body.layouts, "layout");
+    assertUniqueIds(body.woodOptions, "wood option");
+    assertUniqueIds(body.finishOptions, "finish option");
+    assertUniqueIds(body.drawerBrands, "drawer brand");
+    assertUniqueIds(body.tallUnitOptions, "tall unit option");
+    assertUniqueIds(body.extras, "extra");
+    assertExactlyOneDefault(body.drawerBrands, "drawer brand");
+
+    const updated = await PricingConfigModel.findOneAndUpdate(
+      { kind },
+      { kind, ...body, updatedBy: req.admin?.sub },
+      { new: true, upsert: true, runValidators: true }
+    ).lean();
+    res.json(updated);
+    return;
+  }
+
+  const body = wardrobeBodySchema.parse(req.body);
+  assertUniqueIds(body.woodOptions, "wood option");
+  assertUniqueIds(body.finishOptions, "finish option");
+  assertUniqueIds(body.drawerChannelOptions, "drawer channel option");
+  assertUniqueIds(body.openingOptions, "opening option");
+  assertUniqueIds(body.accessories, "accessory");
+  assertExactlyOneDefault(body.drawerChannelOptions, "drawer channel option");
 
   const updated = await PricingConfigModel.findOneAndUpdate(
     { kind },
-    {
-      kind,
-      eyebrow: body.eyebrow,
-      layoutWord: body.layoutWord,
-      layouts: body.layouts,
-      packages: body.packages,
-      updatedBy: req.admin?.sub,
-    },
+    { kind, ...body, updatedBy: req.admin?.sub },
     { new: true, upsert: true, runValidators: true }
   ).lean();
-
   res.json(updated);
 }

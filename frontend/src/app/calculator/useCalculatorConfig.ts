@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { kitchenConfig, wardrobeConfig, type CalculatorConfig } from "./configs";
+import {
+  kitchenConfig,
+  wardrobeConfig,
+  type KitchenPricingConfig,
+  type WardrobePricingConfig,
+  type PricingConfig,
+} from "./configs";
 
 /** Fetches both calculator configs from the backend once per page load.
  * Renders the static fallback immediately (no loading flash); swaps in the
@@ -10,18 +16,22 @@ import { kitchenConfig, wardrobeConfig, type CalculatorConfig } from "./configs"
  * doesn't, stays on the fallback — the calculator must never break just
  * because the backend is briefly unreachable. */
 export function useCalculatorConfigs() {
-  const [kitchen, setKitchen] = useState<CalculatorConfig>(kitchenConfig);
-  const [wardrobe, setWardrobe] = useState<CalculatorConfig>(wardrobeConfig);
+  const [kitchen, setKitchen] = useState<KitchenPricingConfig>(kitchenConfig);
+  const [wardrobe, setWardrobe] = useState<WardrobePricingConfig>(wardrobeConfig);
   const [usingFallback, setUsingFallback] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    apiFetch<CalculatorConfig[]>("/api/pricing")
+    apiFetch<PricingConfig[]>("/api/pricing")
       .then((configs) => {
         if (cancelled) return;
-        const kitchenFromApi = configs.find((c) => c.kind === "kitchen");
-        const wardrobeFromApi = configs.find((c) => c.kind === "wardrobe");
+        const kitchenFromApi = configs.find(
+          (c): c is KitchenPricingConfig => c.kind === "kitchen"
+        );
+        const wardrobeFromApi = configs.find(
+          (c): c is WardrobePricingConfig => c.kind === "wardrobe"
+        );
         if (kitchenFromApi) setKitchen(kitchenFromApi);
         if (wardrobeFromApi) setWardrobe(wardrobeFromApi);
       })
