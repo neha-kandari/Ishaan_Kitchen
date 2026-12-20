@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Reveal from "@/components/Reveal";
-import HoverImage from "@/components/HoverImage";
 import MediaLightbox from "@/components/MediaLightbox";
 import { KITCHEN_GALLERY, WARDROBE_GALLERY } from "@/lib/galleryData";
 
@@ -99,22 +98,31 @@ export default function GalleryPageClient() {
         </div>
       </div>
 
-      {/* Grid — uniform tiles, not a collage/masonry layout */}
+      {/* Grid — a column masonry so every tile shows its photo's full, uncropped
+      frame at the photo's own aspect ratio, instead of a forced square crop
+      (which left black letterboxing around non-square shots). */}
       <div className="mx-auto max-w-[1600px] px-6 pb-12 pt-10 md:px-16 lg:px-24">
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:gap-2">
+        <div className="columns-2 gap-1.5 sm:columns-3 md:gap-2">
           {visibleItems.map((item, i) => (
-            <Reveal key={item.src} delay={(i % PAGE_SIZE) * 0.035}>
+            <Reveal
+              key={item.src}
+              delay={(i % PAGE_SIZE) * 0.035}
+              className="mb-1.5 break-inside-avoid md:mb-2"
+            >
               <button
                 type="button"
                 onClick={() => setLightboxIdx(i)}
                 aria-label={`View ${item.caption}`}
                 data-cursor="view"
-                className="group relative block aspect-square w-full overflow-hidden rounded-sm bg-charcoal text-left shadow-[0_2px_14px_rgba(30,14,6,0.08)] transition-shadow duration-300 hover:shadow-[0_12px_32px_rgba(30,14,6,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+                className="group relative block w-full overflow-hidden rounded-sm text-left shadow-[0_2px_14px_rgba(30,14,6,0.08)] transition-shadow duration-300 hover:shadow-[0_12px_32px_rgba(30,14,6,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
               >
-                <HoverImage
+                <Image
                   src={item.src}
                   alt={item.alt}
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                  width={item.width}
+                  height={item.height}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 33vw, 50vw"
+                  className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-110"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
