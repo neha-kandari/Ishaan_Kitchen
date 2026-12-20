@@ -1,6 +1,3 @@
-"use client";
-
-import { useRef, useState } from "react";
 import InViewReveal from "@/components/InViewReveal";
 
 /** Minimal stroke-icon set, one per installation step — kept in the same
@@ -158,19 +155,7 @@ const MARKER_STYLES = [
   "bg-stone text-ink",
 ];
 
-const videoSrc = "/kitchen-wardrobe-setup.mp4";
-
 export default function ProcessSection() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [muted, setMuted] = useState(true);
-
-  const toggleMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-  };
-
   return (
     <section className="bg-cream py-10 md:py-14">
       <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
@@ -186,88 +171,19 @@ export default function ProcessSection() {
           </p>
         </InViewReveal>
 
-        {/* All twelve steps sit here at once, no scrolling required — split into
-        two six-step columns flanking the video, which sits centered between them. */}
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1fr_1.15fr_1fr] md:items-center md:gap-6 lg:gap-10">
-          <div className="order-2 grid grid-cols-2 gap-x-5 gap-y-5 md:order-1">
-            {steps.slice(0, 6).map(({ title, desc }, i) => (
-              <div key={title} className="flex flex-col items-start">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-[11px] ${MARKER_STYLES[i % MARKER_STYLES.length]}`}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-1.5 text-[11px] uppercase tracking-[0.08em] text-ink">{title}</h3>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-stone-text">{desc}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="order-1 md:order-2">
-            <div className="relative overflow-hidden rounded-sm bg-[#111]" style={{ aspectRatio: "4 / 3" }}>
-              <video
-                ref={videoRef}
-                src={videoSrc}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover"
-              />
-              <button
-                onClick={toggleMute}
-                aria-label={muted ? "Unmute" : "Mute"}
-                data-cursor="open"
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-cream/40 bg-ink/40 backdrop-blur-sm"
+        {/* All twelve steps, one evenly aligned grid — no media splitting it apart. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-4 md:gap-x-8">
+          {steps.map(({ title, desc }, i) => (
+            <div key={title} className="flex flex-col items-start">
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-[11px] ${MARKER_STYLES[i % MARKER_STYLES.length]}`}
               >
-                {muted ? (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#FAF5F0"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <line x1="23" y1="9" x2="17" y2="15" />
-                    <line x1="17" y1="9" x2="23" y2="15" />
-                  </svg>
-                ) : (
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#FAF5F0"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                  </svg>
-                )}
-              </button>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-2 text-[11px] uppercase tracking-[0.08em] text-ink">{title}</h3>
+              <p className="mt-1 text-[11.5px] leading-snug text-stone-text">{desc}</p>
             </div>
-          </div>
-
-          <div className="order-3 grid grid-cols-2 gap-x-5 gap-y-5">
-            {steps.slice(6, 12).map(({ title, desc }, i) => (
-              <div key={title} className="flex flex-col items-start">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-[11px] ${MARKER_STYLES[(i + 6) % MARKER_STYLES.length]}`}
-                >
-                  {String(i + 7).padStart(2, "0")}
-                </span>
-                <h3 className="mt-1.5 text-[11px] uppercase tracking-[0.08em] text-ink">{title}</h3>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-stone-text">{desc}</p>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
     </section>

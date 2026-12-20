@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import ZoomImage from "@/components/ZoomImage";
 
@@ -8,6 +9,7 @@ const PRIMARY = [
     desc: "End-to-end kitchens in stone and solid joinery — designed, built and installed by one team.",
     img: "/gallery/kitchen/kitchen-05.jpg",
     alt: "Modern Ishaan Kitchen with island seating",
+    href: "/gallery?type=kitchen",
   },
   {
     n: "02",
@@ -15,6 +17,7 @@ const PRIMARY = [
     desc: "Sliding, corner and walk-in wardrobe systems, tailored to your bedroom and how you dress.",
     img: "/gallery/wardrobe/wardrobe-05.jpg",
     alt: "Walk-in Ishaan wardrobe with backlit glass shutters",
+    href: "/gallery?type=wardrobe",
   },
 ];
 
@@ -38,31 +41,32 @@ export default function BrandStatement() {
         {/* Primary services */}
         <div className="grid min-h-0 grid-cols-1 gap-5 md:flex-1 md:grid-cols-2 md:gap-7">
           {PRIMARY.map((p, i) => (
-            <Reveal
-              key={p.n}
-              delay={i * 0.08}
-              className="group relative aspect-[4/3] cursor-none overflow-hidden rounded-sm md:aspect-auto md:h-full"
-              data-cursor="view"
-            >
-              <div className="img-zoom absolute inset-0 overflow-hidden">
-                <ZoomImage
-                  src={p.img}
-                  alt={p.alt}
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
-              </div>
-              <div className="absolute inset-x-0 bottom-0 p-7 md:p-9">
-                <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.25em] text-cream/70">
-                  {p.n} — Primary Service
-                </p>
-                <h3 className="mb-2.5 font-serif text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight text-cream">
-                  {p.title}
-                </h3>
-                <p className="max-w-[380px] text-[13px] leading-relaxed text-cream/75">
-                  {p.desc}
-                </p>
-              </div>
+            <Reveal key={p.n} delay={i * 0.08} className="md:h-full">
+              <Link
+                href={p.href}
+                data-cursor="view"
+                className="group relative block aspect-[4/3] cursor-none overflow-hidden rounded-sm md:aspect-auto md:h-full"
+              >
+                <div className="img-zoom absolute inset-0 overflow-hidden">
+                  <ZoomImage
+                    src={p.img}
+                    alt={p.alt}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-7 md:p-9">
+                  <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.25em] text-cream/70">
+                    {p.n} — Primary Service
+                  </p>
+                  <h3 className="mb-2.5 font-serif text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight text-cream">
+                    {p.title}
+                  </h3>
+                  <p className="max-w-[380px] text-[13px] leading-relaxed text-cream/75">
+                    {p.desc}
+                  </p>
+                </div>
+              </Link>
             </Reveal>
           ))}
         </div>
