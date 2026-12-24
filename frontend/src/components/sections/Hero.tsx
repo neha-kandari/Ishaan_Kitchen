@@ -7,18 +7,8 @@ import { gsap, Observer } from "@/lib/gsap";
 // Clips chained end-to-end for the scroll-scrubbed walkthrough. The hard
 // swap between them at each "ended" event reads as one continuous film,
 // not several stitched files, as long as each clip's end-frame lines up
-// with the next clip's start-frame. Once the forward walkthrough reaches
-// the end, the sequence finishes there — no backward retrace.
-// Desktop-only: phones use a single
-// pre-edited clip instead (see MOBILE_CLIP_SOURCES). It's a landscape
-// ~1276×720 clip, so on a tall phone screen there is no crop-free way to
-// have it fill the full viewport height — forcing that would mean either
-// heavy left/right cropping (object-cover) or thick black bars top and
-// bottom (object-contain). Instead its box is sized to the clip's own
-// aspect ratio at full width, so the whole frame shows uncropped with no
-// letterboxing, and the headline/CTA sit below it rather than overlaid.
-// It autoplays the moment it loads and loops continuously — no scroll
-// gesture, and it never stops.
+// with the next clip's start-frame. Desktop-only: scroll gates which chunk
+// plays next, and the sequence stops for good once the last clip finishes.
 const DESKTOP_CLIP_SOURCES = [
   "/videos/v1.mp4",
   "/videos/v2.mp4",
@@ -26,7 +16,12 @@ const DESKTOP_CLIP_SOURCES = [
   "/videos/v4.mp4",
   "/videos/v5.mp4",
 ];
-const MOBILE_CLIP_SOURCES = ["/transformation.mp4"];
+// Phones get their own single, pre-edited clip instead — it autoplays the
+// moment it loads and loops continuously, no scroll gesture and no stop.
+// It's landscape 1920×1080, so the box below is sized to that aspect ratio
+// at full width (no cropping, no letterboxing) rather than filling the
+// viewport height.
+const MOBILE_CLIP_SOURCES = ["/videos/mobileView.mp4"];
 
 // Mirrors the Tailwind `md` breakpoint used below to swap the two clip
 // groups, so the scroll-scrub logic wires itself to whichever group is
@@ -71,21 +66,20 @@ export default function Hero() {
 
     // ── Mobile: the single clip autoplays as a continuous, never-stopping
     // banner loop, sized to its own aspect ratio (see the JSX below) with
-    // the headline/CTA laid out below it rather than overlaid — so there's
-    // no "finished" state to reveal and no scroll gesture involved. Skip
-    // has nothing to do here (it isn't rendered on mobile), so it's just
-    // a no-op. ──
+    // the headline overlaid directly on it — so there's no "finished"
+    // state to reveal and no scroll gesture involved. Skip has nothing to
+    // do here (it isn't rendered on mobile), so it's just a no-op. ──
     if (!isDesktop) {
       const clip = clips[0];
       clip.loop = true;
 
       // Starting playback the instant any data arrives is what caused the
-      // stutter/rebuffer-mid-clip symptom on phone networks — this file is
-      // ~14.6MB at a high bitrate for a 720p clip. Waiting for
-      // "canplaythrough" (the browser's own estimate that it can play the
-      // rest without stalling, given the current download rate) fixes it;
-      // the poster frame just shows a beat longer first. A timeout is a
-      // safety net in case that event never fires on a given browser.
+      // stutter/rebuffer-mid-clip symptom on phone networks — this is a
+      // ~25MB file at a high bitrate. Waiting for "canplaythrough" (the
+      // browser's own estimate that it can play the rest without
+      // stalling, given the current download rate) fixes it; the poster
+      // frame just shows a beat longer first. A timeout is a safety net
+      // in case that event never fires on a given browser.
       let played = false;
       const tryPlay = () => {
         if (played) return;
@@ -321,14 +315,14 @@ export default function Hero() {
       {/* ── Phones: full-width video banner sized to the clip's own aspect
       ratio (no cropping, no letterboxing), headline/CTA overlaid directly
       on it (no dimming layer — a text-shadow keeps it legible instead). ── */}
-      <div className="relative md:hidden">
+      <div className="relative aspect-video w-full overflow-hidden md:hidden">
         {MOBILE_CLIP_SOURCES.map((src, i) => (
           <video
             key={src}
             ref={(el) => {
               mobileVideoRefs.current[i] = el;
             }}
-            className="block aspect-[1276/720] w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
             src={src}
             muted
             autoPlay
