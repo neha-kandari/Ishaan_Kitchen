@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import ZoomImage from "@/components/ZoomImage";
+import { unsplash } from "@/lib/images";
 
 const PRIMARY = [
   {
@@ -19,6 +20,22 @@ const PRIMARY = [
     alt: "Walk-in Ishaan wardrobe with backlit glass shutters",
     href: "/gallery?type=wardrobe",
   },
+  {
+    n: "03",
+    title: "Bathroom Design",
+    desc: "Vanity units, storage and wet-area fit-outs finished with the same joinery and stone detailing as our kitchens.",
+    img: unsplash("1584622650111-993a426fbf0a", 1200, 900),
+    alt: "Modern bathroom with dark vanity and glass shower",
+    href: "/contact",
+  },
+  {
+    n: "04",
+    title: "TV Panel Designing",
+    desc: "Media walls and TV units in matching joinery, finished to blend into the rest of the room.",
+    img: unsplash("1649070608089-de12f3514129", 1200, 900),
+    alt: "Living room with a wall-mounted TV and a wood media console",
+    href: "/contact",
+  },
 ];
 
 export default function BrandStatement() {
@@ -33,13 +50,13 @@ export default function BrandStatement() {
           </Reveal>
           <Reveal delay={0.08}>
             <h2 className="max-w-[640px] font-serif font-light leading-[1.08] text-ink text-[clamp(2rem,3.8vw,3rem)]">
-              Two crafts. <em>One studio.</em>
+              Four crafts. <em>One studio.</em>
             </h2>
           </Reveal>
         </div>
 
         {/* Primary services */}
-        <div className="grid min-h-0 grid-cols-1 gap-5 md:flex-1 md:grid-cols-2 md:gap-7">
+        <div className="grid min-h-0 grid-cols-1 gap-5 md:flex-1 md:grid-cols-4 md:gap-7">
           {PRIMARY.map((p, i) => (
             <Reveal key={p.n} delay={i * 0.08} className="md:h-full">
               <Link
@@ -51,7 +68,7 @@ export default function BrandStatement() {
                   <ZoomImage
                     src={p.img}
                     alt={p.alt}
-                    sizes="(min-width: 768px) 50vw, 100vw"
+                    sizes="(min-width: 768px) 25vw, 100vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
                 </div>
