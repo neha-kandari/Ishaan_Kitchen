@@ -100,3 +100,14 @@ export interface Lead {
   calculatedTotal: number;
   createdAt: string;
 }
+
+export interface GalleryImage {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+  tag: string;
+  width: number;
+  height: number;
+  order: number;
+}

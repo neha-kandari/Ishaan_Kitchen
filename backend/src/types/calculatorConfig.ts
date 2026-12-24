@@ -98,3 +98,17 @@ export interface Lead {
   summary: LeadSummaryRow[];
   calculatedTotal: number;
 }
+
+export type GalleryKind = "kitchen" | "wardrobe";
+
+export interface GalleryImage {
+  kind: GalleryKind;
+  key: string;
+  contentType: string;
+  alt: string;
+  caption: string;
+  tag: string;
+  width: number;
+  height: number;
+  order: number;
+}

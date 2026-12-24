@@ -89,6 +89,17 @@ export default function AdminLayout({
               <span className="text-base leading-none">☎</span>
               Leads
             </Link>
+            <Link
+              to="/gallery"
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                location.pathname === "/gallery"
+                  ? "bg-ink text-cream"
+                  : "text-ink/70 hover:bg-beige/60"
+              }`}
+            >
+              <span className="text-base leading-none">▧</span>
+              Gallery
+            </Link>
           </div>
         </nav>
 

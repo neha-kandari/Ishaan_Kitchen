@@ -6,3 +6,7 @@ Thumbs.db
 
 # Local Netlify folder
 .netlify
+
+# Dev server logs from running the apps locally
+*-dev.log
+tailwindcss-*.log

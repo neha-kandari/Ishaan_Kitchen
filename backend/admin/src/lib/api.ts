@@ -1,6 +1,7 @@
 import type {
   CalculatorKind,
   CalculatorSettings,
+  GalleryImage,
   KitchenPricingConfig,
   Lead,
   PricingConfig,
@@ -83,4 +84,82 @@ export function putSettings(settings: CalculatorSettings) {
 
 export function getLeads() {
   return request<Lead[]>("/api/admin/leads");
+}
+
+// Multipart requests skip the JSON Content-Type header — the browser sets
+// its own, with the multipart boundary — but share the same auth/401 logic.
+async function requestForm<T>(
+  path: string,
+  method: "POST" | "PUT",
+  form: FormData
+): Promise<T> {
+  const token = getToken();
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+
+  if (res.status === 401) {
+    clearToken();
+    window.location.href = "/admin/login";
+    throw new ApiError(401, "Unauthorized");
+  }
+
+  const body = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`);
+  }
+
+  return body as T;
+}
+
+export function getAdminGallery(kind: CalculatorKind) {
+  return request<GalleryImage[]>(`/api/admin/gallery?kind=${kind}`);
+}
+
+export function createGalleryImage(
+  kind: CalculatorKind,
+  file: File,
+  fields: { alt: string; caption: string; tag: string }
+) {
+  const form = new FormData();
+  form.append("kind", kind);
+  form.append("file", file);
+  form.append("alt", fields.alt);
+  form.append("caption", fields.caption);
+  form.append("tag", fields.tag);
+  return requestForm<GalleryImage>("/api/admin/gallery", "POST", form);
+}
+
+export function updateGalleryImage(
+  id: string,
+  fields: Partial<{ alt: string; caption: string; tag: string; order: number }>,
+  file?: File
+) {
+  const form = new FormData();
+  if (file) form.append("file", file);
+  if (fields.alt !== undefined) form.append("alt", fields.alt);
+  if (fields.caption !== undefined) form.append("caption", fields.caption);
+  if (fields.tag !== undefined) form.append("tag", fields.tag);
+  if (fields.order !== undefined) form.append("order", String(fields.order));
+  return requestForm<GalleryImage>(`/api/admin/gallery/${id}`, "PUT", form);
+}
+
+export async function deleteGalleryImage(id: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(`${API_URL}/api/admin/gallery/${id}`, {
+    method: "DELETE",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (res.status === 401) {
+    clearToken();
+    window.location.href = "/admin/login";
+    throw new ApiError(401, "Unauthorized");
+  }
+  if (!res.ok && res.status !== 204) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`);
+  }
 }

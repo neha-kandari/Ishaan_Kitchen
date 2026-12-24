@@ -18,4 +18,6 @@ export const env = {
   jwtSecret: required("JWT_SECRET"),
   adminUsername: required("ADMIN_USERNAME"),
   adminPasswordHash: required("ADMIN_PASSWORD_HASH"),
+  netlifyBlobsSiteId: process.env.NETLIFY_BLOBS_SITE_ID,
+  netlifyBlobsToken: process.env.NETLIFY_BLOBS_TOKEN,
 };

@@ -6,15 +6,10 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Reveal from "@/components/Reveal";
 import MediaLightbox from "@/components/MediaLightbox";
-import { KITCHEN_GALLERY, WARDROBE_GALLERY } from "@/lib/galleryData";
+import { useGallery } from "./useGallery";
 
 const CATEGORIES = ["Kitchen", "Wardrobe"] as const;
 type Category = (typeof CATEGORIES)[number];
-
-const GALLERY_BY_CATEGORY: Record<Category, typeof KITCHEN_GALLERY> = {
-  Kitchen: KITCHEN_GALLERY,
-  Wardrobe: WARDROBE_GALLERY,
-};
 
 const PAGE_SIZE = 16;
 
@@ -25,7 +20,8 @@ export default function GalleryPageClient() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const items = GALLERY_BY_CATEGORY[category];
+  const { kitchen, wardrobe } = useGallery();
+  const items = category === "Kitchen" ? kitchen : wardrobe;
   const visibleItems = useMemo(() => items.slice(0, visibleCount), [items, visibleCount]);
   const hero = items[0];
 

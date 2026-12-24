@@ -3,6 +3,7 @@ import LoginPage from "./pages/LoginPage";
 import PricingEditorPage from "./pages/PricingEditorPage";
 import SettingsPage from "./pages/SettingsPage";
 import LeadsPage from "./pages/LeadsPage";
+import GalleryPage from "./pages/GalleryPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -31,6 +32,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <LeadsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/gallery"
+          element={
+            <ProtectedRoute>
+              <GalleryPage />
             </ProtectedRoute>
           }
         />

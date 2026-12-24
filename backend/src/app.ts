@@ -9,6 +9,8 @@ import { settingsPublicRouter } from "./routes/settings.public.js";
 import { settingsAdminRouter } from "./routes/settings.admin.js";
 import { leadsPublicRouter } from "./routes/leads.public.js";
 import { leadsAdminRouter } from "./routes/leads.admin.js";
+import { galleryPublicRouter } from "./routes/gallery.public.js";
+import { galleryAdminRouter } from "./routes/gallery.admin.js";
 import { authRouter } from "./routes/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
@@ -32,6 +34,8 @@ export function createApp() {
   app.use("/api/admin/settings", settingsAdminRouter);
   app.use("/api/leads", leadsPublicRouter);
   app.use("/api/admin/leads", leadsAdminRouter);
+  app.use("/api/gallery", galleryPublicRouter);
+  app.use("/api/admin/gallery", galleryAdminRouter);
   app.use("/api/auth", authRouter);
 
   app.use(notFoundHandler);

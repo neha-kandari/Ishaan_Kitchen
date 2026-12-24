@@ -1,9 +1,12 @@
 [build]
-  command = "npm install"
+  command = "npm install && npm install --force --no-save @img/sharp-linux-x64@0.35.6 @img/sharp-libvips-linux-x64@1.3.5"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+  # sharp ships a native binary — esbuild can't inline it, so it must be
+  # copied into the function package as-is instead of bundled.
+  external_node_modules = ["sharp", "@img/sharp-linux-x64", "@img/sharp-libvips-linux-x64"]
 
 [[redirects]]
   from = "/*"
