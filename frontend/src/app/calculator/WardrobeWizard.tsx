@@ -64,44 +64,52 @@ export default function WardrobeWizard({
     true, // wood
     true, // finish
     true, // hardware
-    true, // summary
     Boolean(form.name.trim() && form.phone.trim() && form.address.trim()), // contact
   ][step];
 
-  const submitLead = () => {
-    apiPost("/api/leads", {
-      kind: "wardrobe",
-      name: form.name,
-      phone: form.phone,
-      siteAddress: form.address,
-      selections: { ...answers, woodLabel: wood.label, finishLabel: finish.label },
-      summary: summaryRows,
-      calculatedTotal: breakdown.total,
-    }).catch((err) => {
+  /** Saves the lead to the backend — non-fatal if it fails (e.g. backend
+   * briefly unreachable), since the WhatsApp handoff shouldn't depend on it. */
+  const submitLead = async () => {
+    try {
+      await apiPost("/api/leads", {
+        kind: "wardrobe",
+        name: form.name,
+        phone: form.phone,
+        siteAddress: form.address,
+        selections: { ...answers, woodLabel: wood.label, finishLabel: finish.label },
+        summary: summaryRows,
+        calculatedTotal: breakdown.total,
+      });
+    } catch (err) {
       console.warn("[calculator] failed to save lead:", err);
-    });
+    }
   };
 
-  const onContinue = () => {
+  const onContinue = async () => {
     if (!canGo) return;
-    if (step === 5) {
-      submitLead();
+    if (step === 4) {
+      // Opened synchronously, inside the click handler, so the browser
+      // doesn't treat the later navigation as a blocked popup.
+      const whatsappWindow = window.open("", "_blank");
       const link = buildWhatsAppLink({
         heading: "wardrobe",
         name: form.name,
+        phone: form.phone,
+        address: form.address,
         rows: summaryRows,
         totalLabel: formatRupees(breakdown.total),
       });
-      window.open(link, "_blank", "noopener,noreferrer");
+      if (whatsappWindow) whatsappWindow.location.href = link;
+      else window.open(link, "_blank", "noopener,noreferrer");
+      void submitLead();
       return;
     }
     go(step + 1);
   };
 
+  // Selections only — no measured dimensions (width, height, sqft), so the
+  // customer sees what they picked and the price, not the raw inputs.
   const summaryRows: SummaryRow[] = [
-    { label: "Width", value: `${width} ft` },
-    { label: "Height", value: `${height} ft` },
-    { label: "Sqft", value: `${breakdown.sqft.toFixed(1)} sqft` },
     { label: "Wood", value: wood.label },
     { label: "Finish", value: finish.label },
     { label: "Drawer channel", value: drawerChannel.label },
@@ -128,9 +136,6 @@ export default function WardrobeWizard({
               <div className="flex flex-wrap gap-8">
                 <NumberPill label="Width" value={width} onChange={setWidth} />
                 <NumberPill label="Height" value={height} onChange={setHeight} />
-                <p className="flex items-end pb-2 font-sans text-sm text-stone-text">
-                  = {(width * height).toFixed(1)} sqft
-                </p>
               </div>
             </div>
           )}
@@ -145,11 +150,6 @@ export default function WardrobeWizard({
                   <OptionCard key={w.id} selected={w.id === woodId} onClick={() => setWoodId(w.id)}>
                     <p className="font-serif text-base">{w.label}</p>
                     <p className="mt-1 font-sans text-xs leading-relaxed text-[#8A8074]">{w.desc}</p>
-                    {w.surchargePerSqft > 0 && (
-                      <p className="mt-2 font-sans text-[11px] font-normal text-accent">
-                        +₹{w.surchargePerSqft}/sqft
-                      </p>
-                    )}
                   </OptionCard>
                 ))}
               </div>
@@ -166,9 +166,6 @@ export default function WardrobeWizard({
                   <OptionCard key={f.id} selected={f.id === finishId} onClick={() => setFinishId(f.id)}>
                     <p className="font-serif text-base">{f.label}</p>
                     <p className="mt-1 font-sans text-xs leading-relaxed text-[#8A8074]">{f.desc}</p>
-                    <p className="mt-2 font-sans text-[11px] font-normal text-accent">
-                      ₹{f.ratePerSqft}/sqft
-                    </p>
                   </OptionCard>
                 ))}
               </div>
@@ -190,9 +187,6 @@ export default function WardrobeWizard({
                     >
                       <p className="font-serif text-base">{d.label}</p>
                       <p className="mt-1 font-sans text-xs leading-relaxed text-[#8A8074]">{d.desc}</p>
-                      <p className="mt-2 font-sans text-[11px] font-normal text-accent">
-                        {d.ratePerSqft > 0 ? `+₹${d.ratePerSqft}/sqft` : "Included"}
-                      </p>
                     </OptionCard>
                   ))}
                 </div>
@@ -238,18 +232,9 @@ export default function WardrobeWizard({
           )}
 
           {step === 4 && (
-            <div>
-              <StepHeading eyebrow="STEP 5 — SUMMARY">
-                Your <em className="font-medium">selections</em> so far.
-              </StepHeading>
-              <SummaryPanel title="YOUR SELECTION SUMMARY" rows={summaryRows} total={breakdown.total} />
-            </div>
-          )}
-
-          {step === 5 && (
             <div className="grid gap-10 md:grid-cols-2">
               <div>
-                <StepHeading eyebrow="STEP 6 — YOUR DETAILS">
+                <StepHeading eyebrow="STEP 5 — YOUR DETAILS">
                   Where should we <em className="font-medium">send this?</em>
                 </StepHeading>
                 <div className="flex flex-col gap-6">
@@ -285,7 +270,7 @@ export default function WardrobeWizard({
         onContinue={onContinue}
         canContinue={canGo}
         showBack={step > 0}
-        continueLabel={step === 5 ? "Continue on WhatsApp" : "Continue"}
+        continueLabel={step === 4 ? "Continue on WhatsApp" : "Continue"}
       />
     </div>
   );

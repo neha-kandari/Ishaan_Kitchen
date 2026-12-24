@@ -70,47 +70,54 @@ export default function KitchenWizard({
     true, // wood
     true, // finish
     true, // hardware
-    true, // summary
     Boolean(form.name.trim() && form.phone.trim() && form.address.trim()), // contact
   ][step];
 
-  const submitLead = () => {
-    apiPost("/api/leads", {
-      kind: "kitchen",
-      name: form.name,
-      phone: form.phone,
-      siteAddress: form.address,
-      selections: { ...answers, layoutLabel: layout.label, heightLabel: height.label },
-      summary: summaryRows,
-      calculatedTotal: breakdown.total,
-    }).catch((err) => {
-      // Non-fatal — the WhatsApp handoff must not depend on the lead save
-      // succeeding (e.g. backend briefly unreachable).
+  /** Saves the lead to the backend — non-fatal if it fails (e.g. backend
+   * briefly unreachable), since the WhatsApp handoff shouldn't depend on it. */
+  const submitLead = async () => {
+    try {
+      await apiPost("/api/leads", {
+        kind: "kitchen",
+        name: form.name,
+        phone: form.phone,
+        siteAddress: form.address,
+        selections: { ...answers, layoutLabel: layout.label, heightLabel: height.label },
+        summary: summaryRows,
+        calculatedTotal: breakdown.total,
+      });
+    } catch (err) {
       console.warn("[calculator] failed to save lead:", err);
-    });
+    }
   };
 
-  const onContinue = () => {
+  const onContinue = async () => {
     if (!canGo) return;
-    if (step === 7) {
-      submitLead();
+    if (step === 6) {
+      // Opened synchronously, inside the click handler, so the browser
+      // doesn't treat the later navigation as a blocked popup.
+      const whatsappWindow = window.open("", "_blank");
       const link = buildWhatsAppLink({
         heading: "kitchen",
         name: form.name,
+        phone: form.phone,
+        address: form.address,
         rows: summaryRows,
         totalLabel: formatRupees(breakdown.total),
       });
-      window.open(link, "_blank", "noopener,noreferrer");
+      if (whatsappWindow) whatsappWindow.location.href = link;
+      else window.open(link, "_blank", "noopener,noreferrer");
+      void submitLead();
       return;
     }
     go(step + 1);
   };
 
+  // Selections only — no measured dimensions (wall lengths, sqft), so the
+  // customer sees what they picked and the price, not the raw inputs.
   const summaryRows: SummaryRow[] = [
     { label: "Layout", value: layout.label },
-    ...layout.sides.map((s) => ({ label: `Wall ${s}`, value: `${measurements[s]} ft` })),
     { label: "Ceiling height", value: height.label },
-    { label: "Sqft", value: `${breakdown.sqft.toFixed(1)} sqft` },
     { label: "Wood", value: wood.label },
     { label: "Finish", value: finish.label },
     { label: "Drawer brand", value: drawerBrand.label },
@@ -192,7 +199,6 @@ export default function KitchenWizard({
                 {config.heightOptions.map((h) => (
                   <OptionCard key={h.id} selected={h.id === heightId} onClick={() => setHeightId(h.id)}>
                     <p className="font-serif text-base">{h.label}</p>
-                    <p className="mt-1 font-sans text-xs text-[#8A8074]">×{h.multiplier} per running ft</p>
                   </OptionCard>
                 ))}
               </div>
@@ -209,11 +215,6 @@ export default function KitchenWizard({
                   <OptionCard key={w.id} selected={w.id === woodId} onClick={() => setWoodId(w.id)}>
                     <p className="font-serif text-base">{w.label}</p>
                     <p className="mt-1 font-sans text-xs leading-relaxed text-[#8A8074]">{w.desc}</p>
-                    {w.surchargePerSqft > 0 && (
-                      <p className="mt-2 font-sans text-[11px] font-normal text-accent">
-                        +₹{w.surchargePerSqft}/sqft
-                      </p>
-                    )}
                   </OptionCard>
                 ))}
               </div>
@@ -230,9 +231,6 @@ export default function KitchenWizard({
                   <OptionCard key={f.id} selected={f.id === finishId} onClick={() => setFinishId(f.id)}>
                     <p className="font-serif text-base">{f.label}</p>
                     <p className="mt-1 font-sans text-xs leading-relaxed text-[#8A8074]">{f.desc}</p>
-                    <p className="mt-2 font-sans text-[11px] font-normal text-accent">
-                      ₹{f.ratePerSqft}/sqft
-                    </p>
                   </OptionCard>
                 ))}
               </div>
@@ -254,9 +252,6 @@ export default function KitchenWizard({
                     >
                       <p className="font-serif text-base">{d.label}</p>
                       <p className="mt-1 font-sans text-xs leading-relaxed text-[#8A8074]">{d.desc}</p>
-                      <p className="mt-2 font-sans text-[11px] font-normal text-accent">
-                        {d.ratePerSqft > 0 ? `+₹${d.ratePerSqft}/sqft` : "Included"}
-                      </p>
                     </OptionCard>
                   ))}
                 </div>
@@ -317,18 +312,9 @@ export default function KitchenWizard({
           )}
 
           {step === 6 && (
-            <div>
-              <StepHeading eyebrow="STEP 7 — SUMMARY">
-                Your <em className="font-medium">selections</em> so far.
-              </StepHeading>
-              <SummaryPanel title="YOUR SELECTION SUMMARY" rows={summaryRows} total={breakdown.total} />
-            </div>
-          )}
-
-          {step === 7 && (
             <div className="grid gap-10 md:grid-cols-2">
               <div>
-                <StepHeading eyebrow="STEP 8 — YOUR DETAILS">
+                <StepHeading eyebrow="STEP 7 — YOUR DETAILS">
                   Where should we <em className="font-medium">send this?</em>
                 </StepHeading>
                 <div className="flex flex-col gap-6">
@@ -364,7 +350,7 @@ export default function KitchenWizard({
         onContinue={onContinue}
         canContinue={canGo}
         showBack={step > 0}
-        continueLabel={step === 7 ? "Continue on WhatsApp" : "Continue"}
+        continueLabel={step === 6 ? "Continue on WhatsApp" : "Continue"}
       />
     </div>
   );

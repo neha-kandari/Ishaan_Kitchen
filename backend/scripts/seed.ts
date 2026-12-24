@@ -24,7 +24,7 @@ const kitchenConfig: KitchenPricingConfig = {
     { id: "l-shape", label: "L-Shape", sides: ["A", "B"] },
   ],
   heightOptions: [
-    { id: "standard", label: "Standard Height (7 ft)", multiplier: 4.66 },
+    { id: "standard", label: "Standard Height", multiplier: 4.66 },
     { id: "roof", label: "Till Roof Height", multiplier: 6.66 },
   ],
   woodOptions: [

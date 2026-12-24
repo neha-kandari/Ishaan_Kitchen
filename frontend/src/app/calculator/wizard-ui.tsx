@@ -167,17 +167,23 @@ export interface SummaryRow {
 export function buildWhatsAppLink({
   heading,
   name,
+  phone,
+  address,
   rows,
   totalLabel,
 }: {
   heading: string;
   name: string;
+  phone: string;
+  address: string;
   rows: SummaryRow[];
   totalLabel: string;
 }): string {
   const lines = [
     `Hi, I just used the ${heading} price calculator on your website.`,
     `Name: ${name}`,
+    `Phone: ${phone}`,
+    `Address: ${address}`,
     "",
     ...rows.map((r) => `${r.label}: ${r.value}`),
     "",
