@@ -3,51 +3,48 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, Observer } from "@/lib/gsap";
+import { cld, cldMobileVideo } from "@/lib/cloudinary";
 
 // Clips chained end-to-end for the scroll-scrubbed walkthrough. The hard
 // swap between them at each "ended" event reads as one continuous film,
 // not several stitched files, as long as each clip's end-frame lines up
-// with the next clip's start-frame. Desktop-only: scroll gates which chunk
-// plays next, and the sequence stops for good once the last clip finishes.
-const DESKTOP_CLIP_SOURCES = [
-  "/videos/v1.mp4",
-  "/videos/v2.mp4",
-  "/videos/v3.mp4",
-  "/videos/v4.mp4",
-  "/videos/v5.mp4",
-];
-// Phones get their own single, pre-edited clip instead — it autoplays the
-// moment it loads and loops continuously, no scroll gesture and no stop.
-// It's landscape 1920×1080, so the box below is sized to that aspect ratio
-// at full width (no cropping, no letterboxing) rather than filling the
-// viewport height.
-const MOBILE_CLIP_SOURCES = ["/videos/mobileView.mp4"];
+// with the next clip's start-frame. Scroll gates which chunk plays next on
+// both phones and desktop, and the sequence stops for good once the last
+// clip finishes. One shared set of <video> elements covers every
+// breakpoint — only the overlay copy (intro/end/skip) is duplicated so its
+// type can be sized differently per breakpoint.
+const CLIP_PATHS = ["/videos/v1.mp4", "/videos/v2.mp4", "/videos/v3.mp4", "/videos/v4.mp4", "/videos/v5.mp4"];
+const CLIP_SOURCES = CLIP_PATHS.map(cld);
+// Phones get a 720p-capped re-encode of the same clips (~345KB vs ~1.27MB
+// per chunk) — the dominant cost behind slow starts/stutter on mobile data
+// was payload size, not anything in the playback logic.
+const MOBILE_CLIP_SOURCES = CLIP_PATHS.map(cldMobileVideo);
 
-// Mirrors the Tailwind `md` breakpoint used below to swap the two clip
-// groups, so the scroll-scrub logic wires itself to whichever group is
-// actually on screen.
 const DESKTOP_QUERY = "(min-width: 768px)";
 
 export default function Hero() {
-  const desktopVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const mobileVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const introRef = useRef<HTMLDivElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
-  const skipBtnRef = useRef<HTMLButtonElement>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const desktopIntroRef = useRef<HTMLDivElement>(null);
+  const desktopEndRef = useRef<HTMLDivElement>(null);
+  const desktopSkipBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileIntroRef = useRef<HTMLDivElement>(null);
+  const mobileEndRef = useRef<HTMLDivElement>(null);
+  const mobileSkipBtnRef = useRef<HTMLButtonElement>(null);
   const skipToEndRef = useRef<() => void>(() => {});
 
   useLayoutEffect(() => {
-    const introEl = introRef.current;
-    const endEl = endRef.current;
-    const isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
-    const activeVideos = isDesktop ? desktopVideoRefs.current : mobileVideoRefs.current;
-    const inactiveVideos = isDesktop ? mobileVideoRefs.current : desktopVideoRefs.current;
-    if (!introEl || !endEl || activeVideos.some((v) => !v)) return;
-    const clips = activeVideos as HTMLVideoElement[];
+    if (videoRefs.current.some((v) => !v)) return;
+    const clips = videoRefs.current as HTMLVideoElement[];
+    const introEls = [desktopIntroRef.current, mobileIntroRef.current].filter(
+      (el): el is HTMLDivElement => el !== null
+    );
+    const endEls = [desktopEndRef.current, mobileEndRef.current].filter(
+      (el): el is HTMLDivElement => el !== null
+    );
+    const skipBtnEls = [desktopSkipBtnRef.current, mobileSkipBtnRef.current].filter(
+      (el): el is HTMLButtonElement => el !== null
+    );
 
-    // Only the group actually on screen needs to download video data —
-    // leave the other breakpoint's clips alone at preload="none".
-    inactiveVideos.forEach((clip) => clip?.pause());
     clips.forEach((clip) => {
       // React/Next SSR doesn't reliably apply the `muted` IDL property from
       // the JSX attribute alone (a known hydration gap for <video>) — and
@@ -56,94 +53,70 @@ export default function Hero() {
       // here explicitly is what actually makes autoplay work.
       clip.muted = true;
       clip.playsInline = true;
-      clip.preload = "auto";
-      clip.load();
     });
 
-    gsap.set(endEl, { autoAlpha: 0 });
+    // Must run before any preload/.load() call below: on phones, swap each
+    // clip's source to the 720p-capped encode so every subsequent fetch
+    // pulls the small file instead of the 1080p one the server-rendered
+    // markup points at by default.
+    const isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
+    if (!isDesktop) {
+      clips.forEach((clip, i) => {
+        clip.src = MOBILE_CLIP_SOURCES[i];
+      });
+    }
+
+    // Requesting all five clips' full video data in one burst at mount is
+    // what was silently breaking mobile playback — under real mobile
+    // network conditions the first request would get starved/aborted by
+    // the other four competing for bandwidth and never recover. Instead:
+    // a cheap metadata-only pass up front (so clip durations are known
+    // immediately for the chunk-progress math below), the first clip's
+    // full bytes requested right away, and each next clip's full download
+    // only kicked off once the one before it actually starts playing — so
+    // phones never have more than ~2 full videos in flight at once.
+    //
+    // Both requestFullClip and the metadata pass below check the clip's
+    // *current* preload value rather than a local "already requested" set —
+    // a local set is re-created (and so forgets everything) across React's
+    // dev-mode double-invocation of this effect, which was calling
+    // `.load()` on the same clip twice in a row and corrupting its fetch.
+    // Reading the state back off the DOM node itself survives that replay.
+    //
+    // Real playback, just faster — muted video has no audio pitch to worry
+    // about, so this cuts wall-clock wait per chunk without any scrubbing.
+    // `.load()` resets a clip's rate back to 1, so it has to be reapplied
+    // every time a clip is (re)loaded here, not just once at mount.
+    const PLAYBACK_RATE = 1.6;
+    const requestFullClip = (i: number) => {
+      const clip = clips[i];
+      if (!clip || clip.preload === "auto") return;
+      clip.preload = "auto";
+      clip.load();
+      clip.playbackRate = PLAYBACK_RATE;
+    };
+    clips.forEach((clip, i) => {
+      // Clip 0 is escalated to a full load immediately below — loading it
+      // as metadata-only first would mean calling `.load()` twice back to
+      // back, which is what was corrupting its fetch and leaving it stuck
+      // unplayable.
+      if (i === 0 || clip.preload === "metadata" || clip.preload === "auto") return;
+      clip.preload = "metadata";
+      clip.load();
+    });
+    requestFullClip(0);
+    const playHandlers = clips.map((_, i) => () => requestFullClip(i + 1));
+    clips.forEach((clip, i) => clip.addEventListener("play", playHandlers[i]));
+
+    gsap.set(endEls, { autoAlpha: 0 });
     gsap.set(clips.slice(1), { autoAlpha: 0 });
     clips.forEach((clip) => clip.pause());
 
-    // ── Mobile: the single clip autoplays as a continuous, never-stopping
-    // banner loop, sized to its own aspect ratio (see the JSX below) with
-    // the headline overlaid directly on it — so there's no "finished"
-    // state to reveal and no scroll gesture involved. Skip has nothing to
-    // do here (it isn't rendered on mobile), so it's just a no-op. ──
-    if (!isDesktop) {
-      const clip = clips[0];
-      clip.loop = true;
-
-      // Starting playback the instant any data arrives is what caused the
-      // stutter/rebuffer-mid-clip symptom on phone networks — this is a
-      // ~25MB file at a high bitrate. Waiting for "canplaythrough" (the
-      // browser's own estimate that it can play the rest without
-      // stalling, given the current download rate) fixes it; the poster
-      // frame just shows a beat longer first. A timeout is a safety net
-      // in case that event never fires on a given browser.
-      let played = false;
-      const tryPlay = () => {
-        if (played) return;
-        played = true;
-        clip.play().catch(() => {
-          played = false;
-        });
-      };
-      if (clip.readyState >= 4) {
-        tryPlay();
-      } else {
-        clip.addEventListener("canplaythrough", tryPlay, { once: true });
-      }
-      const fallbackTimer = window.setTimeout(tryPlay, 4000);
-
-      // Some mobile browsers — in particular in-app webviews (Instagram,
-      // Facebook, etc.) — block even muted autoplay until the very first
-      // touch anywhere on the page. Retry once that happens.
-      const onFirstInteraction = () => {
-        if (clip.paused) clip.play().catch(() => {});
-      };
-      document.addEventListener("touchstart", onFirstInteraction, {
-        once: true,
-        passive: true,
-      });
-      document.addEventListener("click", onFirstInteraction, { once: true });
-
-      // Belt-and-suspenders against anything leaving it paused mid-loop —
-      // a stall/seek hiccup, an OS-level interruption (a phone call,
-      // another app grabbing the audio session), etc. Skipped while the
-      // tab itself is hidden, since resuming there would just fight the
-      // browser's own background-tab suspension; visibilitychange below
-      // resumes it once the tab is foregrounded again.
-      const resumeIfPaused = () => {
-        if (clip.paused && !document.hidden) clip.play().catch(() => {});
-      };
-      clip.addEventListener("pause", resumeIfPaused);
-      document.addEventListener("visibilitychange", resumeIfPaused);
-
-      skipToEndRef.current = () => {};
-
-      return () => {
-        clip.removeEventListener("canplaythrough", tryPlay);
-        window.clearTimeout(fallbackTimer);
-        document.removeEventListener("touchstart", onFirstInteraction);
-        document.removeEventListener("click", onFirstInteraction);
-        clip.removeEventListener("pause", resumeIfPaused);
-        document.removeEventListener("visibilitychange", resumeIfPaused);
-        skipToEndRef.current = () => {};
-      };
-    }
-
-    // ── Desktop: scroll-driven scrub across the seven stitched clips ──
-    // The forward walkthrough is divided into this many chunks, so a
-    // single scroll gesture (one mouse-wheel notch, one touch flick)
-    // always plays a small, consistent slice of footage.
-    const SCROLL_STEPS = 4;
-
-    // Real playback, just faster — muted video has no audio pitch to worry
-    // about, so this cuts wall-clock wait per chunk without any scrubbing.
-    const PLAYBACK_RATE = 1.6;
-    clips.forEach((clip) => {
-      clip.playbackRate = PLAYBACK_RATE;
-    });
+    // ── Scroll-driven scrub across the five stitched clips. Desktop divides
+    // the walkthrough into several chunks per the existing mouse-wheel feel;
+    // phones collapse to a single chunk so one swipe plays the whole
+    // sequence through to the end without further gestures. ──
+    const SCROLL_STEPS = isDesktop ? 4 : 1;
 
     const html = document.documentElement;
     const previousOverflow = html.style.overflow;
@@ -183,7 +156,7 @@ export default function Hero() {
     const finishSequence = () => {
       if (finished) return;
       finished = true;
-      gsap.to(endEl, { autoAlpha: 1, duration: 0.6, ease: "power2.out" });
+      gsap.to(endEls, { autoAlpha: 1, duration: 0.6, ease: "power2.out" });
       html.style.overflow = previousOverflow;
       observer.kill();
     };
@@ -218,9 +191,9 @@ export default function Hero() {
         lastClip.addEventListener("loadedmetadata", showFinalFrame, { once: true });
       }
 
-      gsap.set(introEl, { autoAlpha: 0 });
-      if (skipBtnRef.current) {
-        gsap.to(skipBtnRef.current, { autoAlpha: 0, duration: 0.3 });
+      gsap.set(introEls, { autoAlpha: 0 });
+      if (skipBtnEls.length) {
+        gsap.to(skipBtnEls, { autoAlpha: 0, duration: 0.3 });
       }
       finishSequence();
     };
@@ -248,10 +221,16 @@ export default function Hero() {
     clips.forEach((clip, i) => clip.addEventListener("ended", endedHandlers[i]));
 
     // Stops exactly once the active chunk's target is reached, wherever
-    // that lands — mid-clip or at a clip boundary.
+    // that lands — mid-clip or at a clip boundary. The *final* chunk's
+    // target is the grand total itself, so pausing at "target - 0.01" would
+    // stop just short of the real end and the clip would never fire
+    // `ended` — leaving the sequence (and the scroll lock) stuck forever
+    // with no further gesture able to resume it. Letting that last sliver
+    // play out naturally instead means it reaches `ended` and finishes.
     const onTimeUpdate = (i: number) => () => {
       if (finished || !chunkActive || !ready || i !== activeIndex) return;
-      if (elapsed() >= chunkTarget - 0.01) {
+      const isFinalChunk = chunkTarget >= grandTotal() - 0.05;
+      if (!isFinalChunk && elapsed() >= chunkTarget - 0.01) {
         clips[activeIndex].pause();
         chunkActive = false;
       }
@@ -267,7 +246,7 @@ export default function Hero() {
       if (finished || chunkActive) return;
       if (!started) {
         started = true;
-        gsap.to(introEl, { autoAlpha: 0, duration: 0.35 });
+        gsap.to(introEls, { autoAlpha: 0, duration: 0.35 });
       }
       if (!ready) {
         // Metadata not loaded yet (rare) — just play; the next timeupdate
@@ -300,6 +279,7 @@ export default function Hero() {
         clip.removeEventListener("ended", endedHandlers[i]);
         clip.removeEventListener("timeupdate", timeUpdateHandlers[i]);
         clip.removeEventListener("loadedmetadata", computeOffsets);
+        clip.removeEventListener("play", playHandlers[i]);
       });
       if (finalFrameHandler) {
         clips[clips.length - 1].removeEventListener("loadedmetadata", finalFrameHandler);
@@ -308,99 +288,111 @@ export default function Hero() {
   }, []);
 
   return (
+    // Phones get a shorter box than desktop's full 100svh: these clips are
+    // 16:9, and object-cover on a literal full-height portrait box crops
+    // down to a thin sliver of the frame. 78svh keeps it edge-to-edge
+    // (still no letterbox bars) while showing meaningfully more of each
+    // shot — the fullest a phone screen can go without losing the room.
     <section
       id="hero-sequence"
-      className="relative w-full overflow-hidden bg-charcoal md:h-[100svh]"
+      className="relative h-[78svh] w-full overflow-hidden bg-charcoal md:h-[100svh]"
     >
-      {/* ── Phones: full-width video banner sized to the clip's own aspect
-      ratio (no cropping, no letterboxing), headline/CTA overlaid directly
-      on it (no dimming layer — a text-shadow keeps it legible instead). ── */}
-      <div className="relative aspect-video w-full overflow-hidden md:hidden">
-        {MOBILE_CLIP_SOURCES.map((src, i) => (
+      <div className="contents">
+        {CLIP_SOURCES.map((src, i) => (
           <video
             key={src}
             ref={(el) => {
-              mobileVideoRefs.current[i] = el;
+              videoRefs.current[i] = el;
             }}
             className="absolute inset-0 h-full w-full object-cover"
             src={src}
             muted
-            autoPlay
-            loop
             playsInline
             preload="none"
           />
         ))}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center">
-          <h2
-            className="max-w-xs font-serif font-light italic leading-[1.05] text-white text-[clamp(1.4rem,5.5vw,1.9rem)]"
-            style={{ textShadow: "0 2px 16px rgba(0,0,0,0.55)" }}
-          >
-            Kitchens, thoughtfully made.
-          </h2>
-        </div>
       </div>
 
-      {/* ── Desktop/tablet: full-screen scroll-scrubbed sequence across the
-      four stitched segments, cropped to fill. ── */}
-      <div className="relative hidden h-full md:block">
-        <div className="hidden md:contents">
-          {DESKTOP_CLIP_SOURCES.map((src, i) => (
-            <video
-              key={src}
-              ref={(el) => {
-                desktopVideoRefs.current[i] = el;
-              }}
-              className="absolute inset-0 h-full w-full object-cover"
-              src={src}
-              muted
-              playsInline
-              preload="none"
-            />
-          ))}
-        </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20 md:via-black/15 md:to-black/25" />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/25" />
+      {/* ── Phones ── */}
+      <button
+        ref={mobileSkipBtnRef}
+        type="button"
+        onClick={() => skipToEndRef.current()}
+        aria-label="Skip intro animation"
+        className="group absolute bottom-5 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-white/90 backdrop-blur-md md:hidden"
+      >
+        Skip
+        <span aria-hidden>→</span>
+      </button>
 
-        <button
-          ref={skipBtnRef}
-          type="button"
-          onClick={() => skipToEndRef.current()}
-          aria-label="Skip intro animation"
-          className="group absolute bottom-10 right-10 z-20 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.25em] text-white/90 backdrop-blur-md transition-colors hover:border-white/60 hover:bg-white hover:text-ink"
+      <div
+        ref={mobileIntroRef}
+        className="absolute inset-0 z-10 flex items-center justify-center px-5 text-center md:hidden"
+      >
+        <h1 className="max-w-[16rem] font-serif font-light italic leading-[1.15] text-white text-[clamp(1.3rem,5.5vw,1.7rem)]">
+          Scroll to walk through a home we built.
+        </h1>
+      </div>
+
+      <div
+        ref={mobileEndRef}
+        className="invisible absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center opacity-0 md:hidden"
+      >
+        <h2 className="max-w-[16rem] font-serif font-light italic leading-[1.1] text-white text-[clamp(1.5rem,6.5vw,2.1rem)]">
+          Kitchens, thoughtfully made.
+        </h2>
+        <Link
+          href="/#gallery"
+          className="group mt-6 inline-flex items-center gap-2 border border-white/25 bg-white/10 px-6 py-3 text-[10px] font-medium uppercase tracking-[0.2em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink"
         >
-          Skip
-          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
+          Explore Our Kitchens
+          <span className="transition-transform duration-300 group-hover:translate-x-1">
             →
           </span>
-        </button>
+        </Link>
+      </div>
 
-        <div
-          ref={introRef}
-          className="absolute inset-0 z-10 flex items-center justify-center px-6 text-center"
-        >
-          <h1 className="max-w-2xl font-serif font-light italic leading-[1.1] text-white text-[clamp(1.9rem,5.2vw,3.5rem)]">
-            Scroll to walk through a home we built.
-          </h1>
-        </div>
+      {/* ── Desktop/tablet ── */}
+      <button
+        ref={desktopSkipBtnRef}
+        type="button"
+        onClick={() => skipToEndRef.current()}
+        aria-label="Skip intro animation"
+        className="group absolute bottom-10 right-10 z-20 hidden items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.25em] text-white/90 backdrop-blur-md transition-colors hover:border-white/60 hover:bg-white hover:text-ink md:inline-flex"
+      >
+        Skip
+        <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
+          →
+        </span>
+      </button>
 
-        <div
-          ref={endRef}
-          className="invisible absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center opacity-0"
+      <div
+        ref={desktopIntroRef}
+        className="absolute inset-0 z-10 hidden items-center justify-center px-6 text-center md:flex"
+      >
+        <h1 className="max-w-2xl font-serif font-light italic leading-[1.1] text-white text-[clamp(1.9rem,5.2vw,3.5rem)]">
+          Scroll to walk through a home we built.
+        </h1>
+      </div>
+
+      <div
+        ref={desktopEndRef}
+        className="invisible absolute inset-0 z-10 hidden flex-col items-center justify-center px-6 text-center opacity-0 md:flex"
+      >
+        <h2 className="max-w-2xl font-serif font-light italic leading-[1.05] text-white text-[clamp(2.25rem,6vw,4.5rem)]">
+          Kitchens, thoughtfully made.
+        </h2>
+        <Link
+          href="/#gallery"
+          className="group mt-10 inline-flex items-center gap-3 border border-white/25 bg-white/10 px-8 py-4 text-[11px] font-medium uppercase tracking-[0.25em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink"
         >
-          <h2 className="max-w-2xl font-serif font-light italic leading-[1.05] text-white text-[clamp(2.25rem,6vw,4.5rem)]">
-            Kitchens, thoughtfully made.
-          </h2>
-          <Link
-            href="/#gallery"
-            className="group mt-10 inline-flex items-center gap-3 border border-white/25 bg-white/10 px-8 py-4 text-[11px] font-medium uppercase tracking-[0.25em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink"
-          >
-            Explore Our Kitchens
-            <span className="transition-transform duration-300 group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
-        </div>
+          Explore Our Kitchens
+          <span className="transition-transform duration-300 group-hover:translate-x-1">
+            →
+          </span>
+        </Link>
       </div>
     </section>
   );

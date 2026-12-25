@@ -2,20 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { cld } from "@/lib/cloudinary";
 
 const TRANSFORMATIONS = [
   {
     label: "Kitchen",
-    before: "/transformations/kitchen-before.jpg",
+    before: cld("/transformations/kitchen-before.jpg"),
     beforeAlt: "Dated kitchen before renovation",
-    after: "/transformations/kitchen-after.jpg",
+    after: cld("/transformations/kitchen-after.jpg"),
     afterAlt: "Modern Ishaan Kitchen after renovation",
   },
   {
     label: "Wardrobe",
-    before: "/transformations/wardrobe-before-v2.png",
+    before: cld("/transformations/wardrobe-before-v2.png"),
     beforeAlt: "Dated wardrobe before renovation",
-    after: "/transformations/wardrobe-after-v2.jpg",
+    after: cld("/transformations/wardrobe-after-v2.jpg"),
     afterAlt: "Modern Ishaan wardrobe after renovation",
   },
 ];

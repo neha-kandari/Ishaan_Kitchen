@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import InViewReveal from "@/components/InViewReveal";
 
 /** Minimal stroke-icon set, one per installation step — kept in the same
@@ -156,35 +159,84 @@ const MARKER_STYLES = [
 ];
 
 export default function ProcessSection() {
+  const [paused, setPaused] = useState(false);
+  const tiles = [...steps, ...steps];
+  const duration = steps.length * 2.6;
+
   return (
     <section className="bg-cream py-10 md:py-14">
+      <style>{`
+        @keyframes processScrollX { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      `}</style>
+
       <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
         <InViewReveal className="mb-8 max-w-xl md:mb-10">
           <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.3em] text-stone-text">
             07 — The Process
           </p>
           <h2 className="font-serif font-light leading-[1.04] tracking-tight text-ink text-[clamp(1.9rem,3.6vw,3rem)]">
-            How we <em>build it.</em>
+            Steps of <em>Working.</em>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-stone-text">
             Twelve steps, run in the same order on every kitchen — nothing skipped, nothing out of sequence.
           </p>
         </InViewReveal>
+      </div>
 
-        {/* All twelve steps, one evenly aligned grid — no media splitting it apart. */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-4 md:gap-x-8">
-          {steps.map(({ title, desc }, i) => (
-            <div key={title} className="flex flex-col items-start">
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-[11px] ${MARKER_STYLES[i % MARKER_STYLES.length]}`}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-2 text-[11px] uppercase tracking-[0.08em] text-ink">{title}</h3>
-              <p className="mt-1 text-[11.5px] leading-snug text-stone-text">{desc}</p>
-            </div>
-          ))}
+      {/* Phones: a continuously auto-scrolling horizontal marquee — twelve
+      static cards don't fit a phone width without either tiny text or a
+      tall stack, so this scans like the reviews marquee instead. Full-bleed
+      so cards can fade past the edge of the viewport rather than the
+      content container. Duplicated once for a seamless -50% loop; pauses
+      on touch so a visitor can actually read a card. */}
+      <div
+        className="overflow-hidden md:hidden"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
+          maskImage:
+            "linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
+        }}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+      >
+        <div
+          className="flex w-max gap-6 px-6"
+          style={{
+            animation: `processScrollX ${duration}s linear infinite`,
+            animationPlayState: paused ? "paused" : "running",
+          }}
+        >
+          {tiles.map(({ title, desc }, i) => {
+            const stepNum = i % steps.length;
+            return (
+              <div key={`${title}-${i}`} className="flex w-[148px] shrink-0 flex-col items-start">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-[11px] ${MARKER_STYLES[stepNum % MARKER_STYLES.length]}`}
+                >
+                  {String(stepNum + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-2 text-[11px] uppercase tracking-[0.08em] text-ink">{title}</h3>
+                <p className="mt-1 text-[11.5px] leading-snug text-stone-text">{desc}</p>
+              </div>
+            );
+          })}
         </div>
+      </div>
+
+      {/* Tablet/desktop: all twelve steps, one evenly aligned static grid. */}
+      <div className="mx-auto hidden max-w-[1600px] px-6 md:grid md:grid-cols-4 md:gap-x-8 md:gap-y-8 md:px-16 lg:px-24">
+        {steps.map(({ title, desc }, i) => (
+          <div key={title} className="flex flex-col items-start">
+            <span
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-[11px] ${MARKER_STYLES[i % MARKER_STYLES.length]}`}
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <h3 className="mt-2 text-[11px] uppercase tracking-[0.08em] text-ink">{title}</h3>
+            <p className="mt-1 text-[11.5px] leading-snug text-stone-text">{desc}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -3,10 +3,16 @@ import type { GalleryImage } from "../types/calculatorConfig.js";
 
 const GalleryImageSchema = new Schema(
   {
-    kind: { type: String, enum: ["kitchen", "wardrobe"], required: true, index: true },
-    // Blob store key the image bytes are kept under — not the public URL.
-    key: { type: String, required: true, unique: true },
-    contentType: { type: String, required: true },
+    kind: {
+      type: String,
+      enum: ["kitchen", "wardrobe", "bathroom", "tvpanel"],
+      required: true,
+      index: true,
+    },
+    // Cloudinary identifiers — the image bytes live on Cloudinary, not this
+    // server; publicId is only needed to replace/delete the asset later.
+    publicId: { type: String, required: true, unique: true },
+    url: { type: String, required: true },
     alt: { type: String, required: true },
     caption: { type: String, required: true },
     tag: { type: String, required: true, default: "Completed Project" },

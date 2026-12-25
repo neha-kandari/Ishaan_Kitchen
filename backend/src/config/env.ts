@@ -20,4 +20,7 @@ export const env = {
   adminPasswordHash: required("ADMIN_PASSWORD_HASH"),
   netlifyBlobsSiteId: process.env.NETLIFY_BLOBS_SITE_ID,
   netlifyBlobsToken: process.env.NETLIFY_BLOBS_TOKEN,
+  cloudinaryCloudName: required("CLOUDINARY_CLOUD_NAME"),
+  cloudinaryApiKey: required("CLOUDINARY_API_KEY"),
+  cloudinaryApiSecret: required("CLOUDINARY_API_SECRET"),
 };

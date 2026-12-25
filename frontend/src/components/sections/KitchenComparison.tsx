@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { cld } from "@/lib/cloudinary";
 
-const kitchenVideo = "/local-kitchen-vs-ishaan-kitchen.mp4";
+const kitchenVideo = cld("/local-kitchen-vs-ishaan-kitchen.mp4");
 
 // ── Icons ──────────────────────────────────────────────────
 const TermiteIcon = () => (

@@ -55,7 +55,7 @@ export default function AdvancedStatement() {
       <div className="mx-auto max-w-[1280px]">
         <h2
           ref={containerRef}
-          className="flex flex-wrap gap-x-[0.3em] gap-y-1 font-serif text-[clamp(2rem,4.6vw,3.6rem)] font-normal leading-[1.25]"
+          className="flex flex-wrap gap-x-[0.3em] gap-y-1 font-serif text-[21px] font-normal leading-[1.32] md:text-[clamp(2rem,4.6vw,3.6rem)] md:leading-[1.25]"
         >
           {WORDS.map((w, i) => (
             <span

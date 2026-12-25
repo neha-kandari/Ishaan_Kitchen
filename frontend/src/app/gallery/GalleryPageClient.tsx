@@ -8,20 +8,33 @@ import Reveal from "@/components/Reveal";
 import MediaLightbox from "@/components/MediaLightbox";
 import { useGallery } from "./useGallery";
 
-const CATEGORIES = ["Kitchen", "Wardrobe"] as const;
+const CATEGORIES = ["Kitchen", "Wardrobe", "Bathroom", "TV Panel"] as const;
 type Category = (typeof CATEGORIES)[number];
+
+const TYPE_PARAM_TO_CATEGORY: Record<string, Category> = {
+  kitchen: "Kitchen",
+  wardrobe: "Wardrobe",
+  bathroom: "Bathroom",
+  tvpanel: "TV Panel",
+};
 
 const PAGE_SIZE = 16;
 
 export default function GalleryPageClient() {
   const searchParams = useSearchParams();
-  const initial: Category = searchParams.get("type") === "wardrobe" ? "Wardrobe" : "Kitchen";
+  const initial: Category = TYPE_PARAM_TO_CATEGORY[searchParams.get("type") ?? ""] ?? "Kitchen";
   const [category, setCategory] = useState<Category>(initial);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const { kitchen, wardrobe } = useGallery();
-  const items = category === "Kitchen" ? kitchen : wardrobe;
+  const { kitchen, wardrobe, bathroom, tvpanel } = useGallery();
+  const itemsByCategory: Record<Category, typeof kitchen> = {
+    Kitchen: kitchen,
+    Wardrobe: wardrobe,
+    Bathroom: bathroom,
+    "TV Panel": tvpanel,
+  };
+  const items = itemsByCategory[category];
   const visibleItems = useMemo(() => items.slice(0, visibleCount), [items, visibleCount]);
   const hero = items[0];
 
@@ -33,16 +46,19 @@ export default function GalleryPageClient() {
 
   return (
     <div className="bg-cream">
-      {/* Hero */}
-      <div className="relative h-[46vh] min-h-[320px] overflow-hidden md:h-[56vh]">
-        <Image
-          src={hero.src}
-          alt={hero.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
+      {/* Hero — some categories (Bathroom, TV Panel) may not have any
+      admin-added photos yet, so the background image is optional. */}
+      <div className="relative h-[46vh] min-h-[320px] overflow-hidden bg-ink md:h-[56vh]">
+        {hero && (
+          <Image
+            src={hero.src}
+            alt={hero.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/20" />
 
         <div className="absolute left-0 top-0 p-6 md:p-10">
@@ -98,6 +114,12 @@ export default function GalleryPageClient() {
       frame at the photo's own aspect ratio, instead of a forced square crop
       (which left black letterboxing around non-square shots). */}
       <div className="mx-auto max-w-[1600px] px-6 pb-12 pt-10 md:px-16 lg:px-24">
+        {items.length === 0 && (
+          <p className="py-16 text-center text-sm text-stone-text">
+            No {category.toLowerCase()} photos yet — check back soon.
+          </p>
+        )}
+
         <div className="columns-2 gap-1.5 sm:columns-3 md:gap-2">
           {visibleItems.map((item, i) => (
             <Reveal

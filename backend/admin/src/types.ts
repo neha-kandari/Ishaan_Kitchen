@@ -101,6 +101,8 @@ export interface Lead {
   createdAt: string;
 }
 
+export type GalleryKind = "kitchen" | "wardrobe" | "bathroom" | "tvpanel";
+
 export interface GalleryImage {
   id: string;
   src: string;

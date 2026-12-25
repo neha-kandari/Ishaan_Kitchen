@@ -1,29 +1,23 @@
+import { cld } from "@/lib/cloudinary";
+
+// Isolated transparent/flat marks, shown bare on the section's cream
+// background rather than in a boxed tile.
 const BRANDS = [
-  { name: "Blum", src: "/brand-logos/blum.png" },
-  { name: "Hettich", src: "/brand-logos/Hettich.png" },
-  { name: "CenturyPly", src: "/brand-logos/centuryply.png" },
-  { name: "Merino Laminates", src: "/brand-logos/merino-laminates.png" },
-  { name: "Innox", src: "/brand-logos/Innox.png" },
-  { name: "SkyDecor", src: "/brand-logos/skydecor.png" },
-  { name: "Greenply", src: "/brand-logos/GreenPly.png" },
-  { name: "Action Tesa", src: "/brand-logos/Tessa.png" },
+  { name: "Blum", src: cld("/brand-logos/blum.png") },
+  { name: "Hettich", src: cld("/brand-logos/Hettich.png") },
+  { name: "Centuryply", src: cld("/brand-logos/centuryply.png") },
+  { name: "Merino Laminates", src: cld("/brand-logos/merino-laminates.png") },
+  { name: "Innox", src: cld("/brand-logos/Innox.png") },
+  { name: "Skydecor", src: cld("/brand-logos/skydecor.png") },
+  { name: "Greenply", src: cld("/brand-logos/GreenPly.png") },
+  { name: "Tesa", src: cld("/brand-logos/Tessa.png") },
+  { name: "Ebco", src: cld("/brand-logos/ebco.jpg") },
+  { name: "Greenlam", src: cld("/brand-logos/greenlam.jpg") },
+  { name: "Inox", src: cld("/brand-logos/inox.jpg") },
+  { name: "Meraki", src: cld("/brand-logos/meraki.png") },
 ];
 
-function chunk<T>(arr: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
-}
-
-// Even grids only — every row holds the same number of logos, nothing
-// wraps onto a ragged last row, and nothing repeats.
-const MOBILE_COLS = 2;
-const DESKTOP_COLS = 4;
-
 export default function BrandsSection() {
-  const mobileRows = chunk(BRANDS, MOBILE_COLS);
-  const desktopRows = chunk(BRANDS, DESKTOP_COLS);
-
   return (
     <section className="bg-cream py-14 md:py-20">
       <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
@@ -38,37 +32,20 @@ export default function BrandsSection() {
             </h2>
           </div>
 
-          {/* ── Right: a plain static grid — no card backgrounds, no
-          scroll/marquee, just the logos themselves with a thin rule
-          between rows. ── */}
-          <div className="flex-1 md:hidden">
-            {mobileRows.map((row, ri) => (
-              <div
-                key={ri}
-                className={`grid grid-cols-2 ${ri < mobileRows.length - 1 ? "border-b border-stone/30" : ""}`}
-              >
-                {row.map((b) => (
-                  <div key={b.name} className="flex items-center px-4 py-6">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={b.src} alt={b.name} className="h-7 w-auto max-w-[120px] object-contain" />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-
-          <div className="hidden flex-1 md:block">
-            {desktopRows.map((row, ri) => (
-              <div
-                key={ri}
-                className={`grid grid-cols-4 ${ri < desktopRows.length - 1 ? "border-b border-stone/30" : ""}`}
-              >
-                {row.map((b) => (
-                  <div key={b.name} className="flex items-center px-6 py-8 lg:px-8">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={b.src} alt={b.name} className="h-9 w-auto max-w-[150px] object-contain" />
-                  </div>
-                ))}
+          {/* ── Right: logos bare on the cream background, in a clean grid.
+          Every mark is held to the same fixed height (width free to vary
+          with its own aspect ratio) so they read as one consistent row
+          instead of some logos looking bigger just because their source
+          file has more canvas around the mark. ── */}
+          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4 md:gap-x-10 md:gap-y-10">
+            {BRANDS.map((b) => (
+              <div key={b.name} className="flex h-10 items-center justify-center sm:h-12">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={b.src}
+                  alt={b.name}
+                  className="h-9 w-auto max-w-full object-contain sm:h-11"
+                />
               </div>
             ))}
           </div>

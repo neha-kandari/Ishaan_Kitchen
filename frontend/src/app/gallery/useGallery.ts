@@ -14,11 +14,9 @@ interface ApiGalleryItem {
   height: number;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 function resolveItems(items: ApiGalleryItem[]): GalleryItem[] {
   return items.map((item) => ({
-    src: `${API_URL}${item.src}`,
+    src: item.src,
     alt: item.alt,
     caption: item.caption,
     tag: item.tag,
@@ -27,14 +25,19 @@ function resolveItems(items: ApiGalleryItem[]): GalleryItem[] {
   }));
 }
 
-/** Fetches both galleries from the backend once per page load, same
+/** Fetches all four galleries from the backend once per page load, same
  * fetch-with-static-fallback contract as the calculator's pricing fetch —
  * renders the static snapshot immediately, swaps in the live,
  * admin-editable photos if the backend responds in time, and simply stays
- * on the static set (never an empty gallery) if it doesn't. */
+ * on the static set (never an empty gallery) if it doesn't. Bathroom and TV
+ * Panel have no static fixture set (those are admin-only, Cloudinary-hosted
+ * photos from day one), so they simply start empty until the admin adds
+ * some. */
 export function useGallery() {
   const [kitchen, setKitchen] = useState<GalleryItem[]>(KITCHEN_GALLERY);
   const [wardrobe, setWardrobe] = useState<GalleryItem[]>(WARDROBE_GALLERY);
+  const [bathroom, setBathroom] = useState<GalleryItem[]>([]);
+  const [tvpanel, setTvpanel] = useState<GalleryItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,10 +54,22 @@ export function useGallery() {
       })
       .catch((err) => console.warn("[gallery] wardrobe falling back to static set:", err));
 
+    apiFetch<ApiGalleryItem[]>("/api/gallery?kind=bathroom")
+      .then((items) => {
+        if (!cancelled) setBathroom(resolveItems(items));
+      })
+      .catch((err) => console.warn("[gallery] bathroom fetch failed:", err));
+
+    apiFetch<ApiGalleryItem[]>("/api/gallery?kind=tvpanel")
+      .then((items) => {
+        if (!cancelled) setTvpanel(resolveItems(items));
+      })
+      .catch((err) => console.warn("[gallery] tv panel fetch failed:", err));
+
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return { kitchen, wardrobe };
+  return { kitchen, wardrobe, bathroom, tvpanel };
 }

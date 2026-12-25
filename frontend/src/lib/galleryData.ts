@@ -1,3 +1,5 @@
+import { cld } from "./cloudinary";
+
 export interface GalleryItem {
   src: string;
   alt: string;
@@ -47,7 +49,7 @@ function buildGallery(
     const padded = String(n).padStart(2, "0");
     const [width, height] = DIMENSIONS[`${type}-${padded}`];
     return {
-      src: `/gallery/${type}/${type}-${padded}.jpg`,
+      src: cld(`/gallery/${type}/${type}-${padded}.jpg`),
       alt: `${label} project ${n}`,
       caption: `${label} ${n}`,
       tag: "Completed Project",

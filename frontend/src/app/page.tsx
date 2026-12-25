@@ -6,6 +6,7 @@ import MaxStorageSection from "@/components/sections/MaxStorageSection";
 import GallerySection from "@/components/sections/GallerySection";
 import BrandsSection from "@/components/sections/BrandsSection";
 import ProcessSection from "@/components/sections/ProcessSection";
+import StandardCustomizationSection from "@/components/sections/StandardCustomizationSection";
 import TransformationSlider from "@/components/sections/TransformationSlider";
 import ReviewsSection from "@/components/sections/ReviewsSection";
 import FaqSection from "@/components/sections/FaqSection";
@@ -20,6 +21,7 @@ export default function Home() {
       <BrandStatement />
       <MaxStorageSection />
       <ProcessSection />
+      <StandardCustomizationSection />
       <TransformationSlider />
       <GallerySection />
       <BrandsSection />

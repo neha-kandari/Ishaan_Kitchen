@@ -2,12 +2,13 @@
 
 import { useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
+import { cld } from "@/lib/cloudinary";
 
-const videoSrc = "/max-storage.mp4";
+const videoSrc = cld("/max-storage.mp4");
 
 const STATS = [
   { n: "62%", label: "More Storage" },
-  { n: "400mm", label: "Max Unit Depth" },
+  { n: "600mm", label: "Max Unit Depth" },
   { n: "Full-Height", label: "To Ceiling" },
 ];
 

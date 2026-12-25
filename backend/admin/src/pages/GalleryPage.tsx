@@ -5,21 +5,28 @@ import {
   getAdminGallery,
   updateGalleryImage,
 } from "../lib/api";
-import type { CalculatorKind, GalleryImage } from "../types";
+import type { GalleryImage, GalleryKind } from "../types";
 import AdminLayout from "../components/AdminLayout";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
-
+// Images now come straight from Cloudinary as full URLs — no local prefix
+// needed (unlike the old Netlify Blobs proxy route).
 function imageUrl(image: GalleryImage): string {
-  return `${API_URL}${image.src}`;
+  return image.src;
 }
 
+const KIND_LABELS: Record<GalleryKind, string> = {
+  kitchen: "Kitchen",
+  wardrobe: "Wardrobe",
+  bathroom: "Bathroom",
+  tvpanel: "TV Panel",
+};
+
 export default function GalleryPage() {
-  const [kind, setKind] = useState<CalculatorKind>("kitchen");
+  const [kind, setKind] = useState<GalleryKind>("kitchen");
   const [images, setImages] = useState<GalleryImage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function reload(selectedKind: CalculatorKind) {
+  function reload(selectedKind: GalleryKind) {
     setImages(null);
     getAdminGallery(selectedKind)
       .then(setImages)
@@ -33,19 +40,19 @@ export default function GalleryPage() {
   }, [kind]);
 
   return (
-    <AdminLayout title="Gallery" subtitle="Kitchen &amp; Wardrobe Photos">
+    <AdminLayout title="Gallery" subtitle="Kitchen, Wardrobe, Bathroom &amp; TV Panel Photos">
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-2">
-          {(["kitchen", "wardrobe"] as const).map((k) => (
+          {(["kitchen", "wardrobe", "bathroom", "tvpanel"] as const).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 kind === k ? "bg-ink text-cream" : "bg-beige/40 text-ink/70 hover:bg-beige/60"
               }`}
             >
-              {k}
+              {KIND_LABELS[k]}
             </button>
           ))}
         </div>
@@ -56,7 +63,7 @@ export default function GalleryPage() {
 
         {!images && !error && <p className="text-sm text-stone-text">Loading…</p>}
         {images && images.length === 0 && (
-          <p className="text-sm text-stone-text">No {kind} photos yet — add one above.</p>
+          <p className="text-sm text-stone-text">No {KIND_LABELS[kind]} photos yet — add one above.</p>
         )}
 
         {images && images.length > 0 && (
@@ -79,7 +86,7 @@ function UploadForm({
   kind,
   onUploaded,
 }: {
-  kind: CalculatorKind;
+  kind: GalleryKind;
   onUploaded: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
@@ -118,7 +125,7 @@ function UploadForm({
       className="flex flex-col gap-4 rounded-xl border border-stone/40 bg-cream p-5"
     >
       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-text">
-        Add a {kind} photo
+        Add a {KIND_LABELS[kind]} photo
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <input

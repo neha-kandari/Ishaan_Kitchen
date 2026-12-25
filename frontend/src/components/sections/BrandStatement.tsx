@@ -2,13 +2,14 @@ import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import ZoomImage from "@/components/ZoomImage";
 import { unsplash } from "@/lib/images";
+import { cld } from "@/lib/cloudinary";
 
 const PRIMARY = [
   {
     n: "01",
     title: "Kitchen Design",
     desc: "End-to-end kitchens in stone and solid joinery — designed, built and installed by one team.",
-    img: "/gallery/kitchen/kitchen-05.jpg",
+    img: cld("/gallery/kitchen/kitchen-05.jpg"),
     alt: "Modern Ishaan Kitchen with island seating",
     href: "/gallery?type=kitchen",
   },
@@ -16,7 +17,7 @@ const PRIMARY = [
     n: "02",
     title: "Wardrobe Design",
     desc: "Sliding, corner and walk-in wardrobe systems, tailored to your bedroom and how you dress.",
-    img: "/gallery/wardrobe/wardrobe-05.jpg",
+    img: cld("/gallery/wardrobe/wardrobe-05.jpg"),
     alt: "Walk-in Ishaan wardrobe with backlit glass shutters",
     href: "/gallery?type=wardrobe",
   },
@@ -26,7 +27,7 @@ const PRIMARY = [
     desc: "Vanity units, storage and wet-area fit-outs finished with the same joinery and stone detailing as our kitchens.",
     img: unsplash("1584622650111-993a426fbf0a", 1200, 900),
     alt: "Modern bathroom with dark vanity and glass shower",
-    href: "/contact",
+    href: "/gallery?type=bathroom",
   },
   {
     n: "04",
@@ -34,7 +35,7 @@ const PRIMARY = [
     desc: "Media walls and TV units in matching joinery, finished to blend into the rest of the room.",
     img: unsplash("1649070608089-de12f3514129", 1200, 900),
     alt: "Living room with a wall-mounted TV and a wood media console",
-    href: "/contact",
+    href: "/gallery?type=tvpanel",
   },
 ];
 
@@ -55,31 +56,37 @@ export default function BrandStatement() {
           </Reveal>
         </div>
 
-        {/* Primary services */}
-        <div className="grid min-h-0 grid-cols-1 gap-5 md:flex-1 md:grid-cols-4 md:gap-7">
+        {/* Primary services — a horizontally swipeable, snap-scrolling row
+        on phones (full grid would force a long vertical stack), reverting
+        to the even 4-column grid from md up. */}
+        <div className="-mx-6 flex min-h-0 gap-4 overflow-x-auto px-6 pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:flex-1 md:grid-cols-4 md:gap-7 md:overflow-visible md:px-0 md:pb-0">
           {PRIMARY.map((p, i) => (
-            <Reveal key={p.n} delay={i * 0.08} className="md:h-full">
+            <Reveal
+              key={p.n}
+              delay={i * 0.08}
+              className="w-[68vw] max-w-[260px] shrink-0 snap-start md:h-full md:w-auto md:max-w-none"
+            >
               <Link
                 href={p.href}
                 data-cursor="view"
-                className="group relative block aspect-[4/3] cursor-none overflow-hidden rounded-sm md:aspect-auto md:h-full"
+                className="group relative block aspect-[3/4] cursor-none overflow-hidden rounded-sm sm:aspect-[4/3] md:aspect-auto md:h-full"
               >
                 <div className="img-zoom absolute inset-0 overflow-hidden">
                   <ZoomImage
                     src={p.img}
                     alt={p.alt}
-                    sizes="(min-width: 768px) 25vw, 100vw"
+                    sizes="(min-width: 768px) 25vw, 68vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 p-7 md:p-9">
-                  <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.25em] text-cream/70">
+                <div className="absolute inset-x-0 bottom-0 p-5 md:p-9">
+                  <p className="mb-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-cream/70 md:mb-2 md:text-[10px] md:tracking-[0.25em]">
                     {p.n} — Primary Service
                   </p>
-                  <h3 className="mb-2.5 font-serif text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight text-cream">
+                  <h3 className="mb-1.5 font-serif text-[1.35rem] leading-tight text-cream md:mb-2.5 md:text-[clamp(1.6rem,2.6vw,2.4rem)]">
                     {p.title}
                   </h3>
-                  <p className="max-w-[380px] text-[13px] leading-relaxed text-cream/75">
+                  <p className="max-w-[230px] text-[11.5px] leading-relaxed text-cream/75 md:max-w-[380px] md:text-[13px]">
                     {p.desc}
                   </p>
                 </div>

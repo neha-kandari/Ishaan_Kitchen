@@ -99,12 +99,12 @@ export interface Lead {
   calculatedTotal: number;
 }
 
-export type GalleryKind = "kitchen" | "wardrobe";
+export type GalleryKind = "kitchen" | "wardrobe" | "bathroom" | "tvpanel";
 
 export interface GalleryImage {
   kind: GalleryKind;
-  key: string;
-  contentType: string;
+  publicId: string;
+  url: string;
   alt: string;
   caption: string;
   tag: string;

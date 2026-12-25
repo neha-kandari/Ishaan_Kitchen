@@ -65,6 +65,7 @@ export default function WardrobeWizard({
     true, // finish
     true, // hardware
     Boolean(form.name.trim() && form.phone.trim() && form.address.trim()), // contact
+    true, // summary
   ][step];
 
   /** Saves the lead to the backend — non-fatal if it fails (e.g. backend
@@ -87,7 +88,7 @@ export default function WardrobeWizard({
 
   const onContinue = async () => {
     if (!canGo) return;
-    if (step === 4) {
+    if (step === 5) {
       // Opened synchronously, inside the click handler, so the browser
       // doesn't treat the later navigation as a blocked popup.
       const whatsappWindow = window.open("", "_blank");
@@ -215,9 +216,6 @@ export default function WardrobeWizard({
                       onClick={() => toggle(a.id)}
                     >
                       <p className="font-serif text-base">{a.label}</p>
-                      <p className="mt-1 font-sans text-[11px] font-normal text-accent">
-                        +{formatRupees(a.amount)}
-                      </p>
                     </OptionCard>
                   ))}
                 </div>
@@ -232,33 +230,39 @@ export default function WardrobeWizard({
           )}
 
           {step === 4 && (
-            <div className="grid gap-10 md:grid-cols-2">
-              <div>
-                <StepHeading eyebrow="STEP 5 — YOUR DETAILS">
-                  Where should we <em className="font-medium">send this?</em>
-                </StepHeading>
-                <div className="flex flex-col gap-6">
-                  <FloatInput
-                    label="YOUR NAME"
-                    placeholder="Full name"
-                    value={form.name}
-                    onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-                  />
-                  <FloatInput
-                    label="PHONE"
-                    type="tel"
-                    placeholder="10-digit mobile number"
-                    value={form.phone}
-                    onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
-                  />
-                  <FloatInput
-                    label="SITE ADDRESS"
-                    placeholder="Where the wardrobe will be installed"
-                    value={form.address}
-                    onChange={(v) => setForm((f) => ({ ...f, address: v }))}
-                  />
-                </div>
+            <div className="mx-auto max-w-[520px]">
+              <StepHeading eyebrow="STEP 5 — YOUR DETAILS">
+                Where should we <em className="font-medium">send this?</em>
+              </StepHeading>
+              <div className="flex flex-col gap-6">
+                <FloatInput
+                  label="YOUR NAME"
+                  placeholder="Full name"
+                  value={form.name}
+                  onChange={(v) => setForm((f) => ({ ...f, name: v }))}
+                />
+                <FloatInput
+                  label="PHONE"
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={form.phone}
+                  onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
+                />
+                <FloatInput
+                  label="SITE ADDRESS"
+                  placeholder="Where the wardrobe will be installed"
+                  value={form.address}
+                  onChange={(v) => setForm((f) => ({ ...f, address: v }))}
+                />
               </div>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div>
+              <StepHeading eyebrow="STEP 6 — YOUR ESTIMATE">
+                Here's your <em className="font-medium">wardrobe, priced.</em>
+              </StepHeading>
               <SummaryPanel title="YOUR SELECTION SUMMARY" rows={summaryRows} total={breakdown.total} />
             </div>
           )}
@@ -270,7 +274,7 @@ export default function WardrobeWizard({
         onContinue={onContinue}
         canContinue={canGo}
         showBack={step > 0}
-        continueLabel={step === 4 ? "Continue on WhatsApp" : "Continue"}
+        continueLabel={step === 5 ? "Continue on WhatsApp" : "Continue"}
       />
     </div>
   );

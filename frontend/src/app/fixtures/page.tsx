@@ -4,6 +4,7 @@ import Link from "next/link";
 import InViewReveal from "@/components/InViewReveal";
 import FixtureGallery, { type FixtureCategory } from "@/components/FixtureGallery";
 import { unsplash } from "@/lib/images";
+import { cld } from "@/lib/cloudinary";
 
 export const metadata: Metadata = {
   title: "Fixtures | Arka Kitchen Studio",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 function fx(type: "kitchen" | "wardrobe", category: string, file: string) {
-  return `/fixtures/${type}/${category}/${file}`;
+  return cld(`/fixtures/${type}/${category}/${file}`);
 }
 
 const kitchenFixtures: FixtureCategory[] = [

@@ -71,6 +71,7 @@ export default function KitchenWizard({
     true, // finish
     true, // hardware
     Boolean(form.name.trim() && form.phone.trim() && form.address.trim()), // contact
+    true, // summary
   ][step];
 
   /** Saves the lead to the backend — non-fatal if it fails (e.g. backend
@@ -93,7 +94,7 @@ export default function KitchenWizard({
 
   const onContinue = async () => {
     if (!canGo) return;
-    if (step === 6) {
+    if (step === 7) {
       // Opened synchronously, inside the click handler, so the browser
       // doesn't treat the later navigation as a blocked popup.
       const whatsappWindow = window.open("", "_blank");
@@ -268,9 +269,6 @@ export default function KitchenWizard({
                       onClick={() => toggle(tallUnitIds, setTallUnitIds, t.id)}
                     >
                       <p className="font-serif text-base">{t.label}</p>
-                      <p className="mt-1 font-sans text-[11px] font-normal text-accent">
-                        +{formatRupees(t.amount)}
-                      </p>
                     </OptionCard>
                   ))}
                 </div>
@@ -295,9 +293,6 @@ export default function KitchenWizard({
                       onClick={() => toggle(extraIds, setExtraIds, e.id)}
                     >
                       <p className="font-serif text-base">{e.label}</p>
-                      <p className="mt-1 font-sans text-[11px] font-normal text-accent">
-                        {e.amount > 0 ? `+${formatRupees(e.amount)}` : "Included"}
-                      </p>
                     </OptionCard>
                   ))}
                 </div>
@@ -312,33 +307,39 @@ export default function KitchenWizard({
           )}
 
           {step === 6 && (
-            <div className="grid gap-10 md:grid-cols-2">
-              <div>
-                <StepHeading eyebrow="STEP 7 — YOUR DETAILS">
-                  Where should we <em className="font-medium">send this?</em>
-                </StepHeading>
-                <div className="flex flex-col gap-6">
-                  <FloatInput
-                    label="YOUR NAME"
-                    placeholder="Full name"
-                    value={form.name}
-                    onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-                  />
-                  <FloatInput
-                    label="PHONE"
-                    type="tel"
-                    placeholder="10-digit mobile number"
-                    value={form.phone}
-                    onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
-                  />
-                  <FloatInput
-                    label="SITE ADDRESS"
-                    placeholder="Where the kitchen will be installed"
-                    value={form.address}
-                    onChange={(v) => setForm((f) => ({ ...f, address: v }))}
-                  />
-                </div>
+            <div className="mx-auto max-w-[520px]">
+              <StepHeading eyebrow="STEP 7 — YOUR DETAILS">
+                Where should we <em className="font-medium">send this?</em>
+              </StepHeading>
+              <div className="flex flex-col gap-6">
+                <FloatInput
+                  label="YOUR NAME"
+                  placeholder="Full name"
+                  value={form.name}
+                  onChange={(v) => setForm((f) => ({ ...f, name: v }))}
+                />
+                <FloatInput
+                  label="PHONE"
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={form.phone}
+                  onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
+                />
+                <FloatInput
+                  label="SITE ADDRESS"
+                  placeholder="Where the kitchen will be installed"
+                  value={form.address}
+                  onChange={(v) => setForm((f) => ({ ...f, address: v }))}
+                />
               </div>
+            </div>
+          )}
+
+          {step === 7 && (
+            <div>
+              <StepHeading eyebrow="STEP 8 — YOUR ESTIMATE">
+                Here's your <em className="font-medium">kitchen, priced.</em>
+              </StepHeading>
               <SummaryPanel title="YOUR SELECTION SUMMARY" rows={summaryRows} total={breakdown.total} />
             </div>
           )}
@@ -350,7 +351,7 @@ export default function KitchenWizard({
         onContinue={onContinue}
         canContinue={canGo}
         showBack={step > 0}
-        continueLabel={step === 6 ? "Continue on WhatsApp" : "Continue"}
+        continueLabel={step === 7 ? "Continue on WhatsApp" : "Continue"}
       />
     </div>
   );

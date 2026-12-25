@@ -2,6 +2,7 @@ import type {
   CalculatorKind,
   CalculatorSettings,
   GalleryImage,
+  GalleryKind,
   KitchenPricingConfig,
   Lead,
   PricingConfig,
@@ -115,12 +116,12 @@ async function requestForm<T>(
   return body as T;
 }
 
-export function getAdminGallery(kind: CalculatorKind) {
+export function getAdminGallery(kind: GalleryKind) {
   return request<GalleryImage[]>(`/api/admin/gallery?kind=${kind}`);
 }
 
 export function createGalleryImage(
-  kind: CalculatorKind,
+  kind: GalleryKind,
   file: File,
   fields: { alt: string; caption: string; tag: string }
 ) {

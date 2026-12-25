@@ -75,27 +75,27 @@ function ReviewCard({
 }) {
   if (featured) {
     return (
-      <div className="relative flex h-full w-[300px] shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-ink px-8 py-9 sm:w-[340px]">
-        <span className="pointer-events-none absolute right-6 top-2 select-none font-serif text-[110px] leading-none text-cream/[0.06]">
+      <div className="relative flex h-full w-[220px] shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-ink px-5 py-6 sm:w-[300px] sm:px-8 sm:py-9 md:w-[340px]">
+        <span className="pointer-events-none absolute right-5 top-1 select-none font-serif text-[70px] leading-none text-cream/[0.06] sm:right-6 sm:top-2 sm:text-[110px]">
           &rdquo;
         </span>
         <div>
-          <div className="mb-5">
-            <Stars size={13} />
+          <div className="mb-3.5 sm:mb-5">
+            <Stars size={11} />
           </div>
-          <blockquote className="font-serif text-xl italic leading-snug text-cream">
+          <blockquote className="font-serif text-[14px] italic leading-snug text-cream sm:text-xl">
             &ldquo;{review.quote}&rdquo;
           </blockquote>
         </div>
-        <div className="mt-7 flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream">
-            <span className="text-[10px] font-normal tracking-[0.04em] text-ink">
+        <div className="mt-5 flex items-center gap-2.5 sm:mt-7 sm:gap-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream sm:h-9 sm:w-9">
+            <span className="text-[9px] font-normal tracking-[0.04em] text-ink sm:text-[10px]">
               {review.avatar}
             </span>
           </div>
           <div>
-            <p className="text-[12.5px] font-medium text-cream">{review.name}</p>
-            <p className="text-[9.5px] tracking-[0.1em] text-cream/50">
+            <p className="text-[11px] font-medium text-cream sm:text-[12.5px]">{review.name}</p>
+            <p className="text-[8.5px] tracking-[0.1em] text-cream/50 sm:text-[9.5px]">
               {review.project} · {review.city}
             </p>
           </div>
@@ -105,24 +105,24 @@ function ReviewCard({
   }
 
   return (
-    <div className="flex h-full w-[300px] shrink-0 flex-col justify-between rounded-xl border border-stone/50 bg-beige/40 px-7 py-8 transition-colors duration-300 hover:border-ink/25 sm:w-[340px]">
+    <div className="flex h-full w-[220px] shrink-0 flex-col justify-between rounded-xl border border-stone/50 bg-beige/40 px-5 py-6 transition-colors duration-300 hover:border-ink/25 sm:w-[300px] sm:px-7 sm:py-8 md:w-[340px]">
       <div>
-        <div className="mb-5">
-          <Stars />
+        <div className="mb-3.5 sm:mb-5">
+          <Stars size={11} />
         </div>
-        <blockquote className="font-serif text-[16px] italic leading-relaxed text-ink">
+        <blockquote className="font-serif text-[13.5px] italic leading-relaxed text-ink sm:text-[16px]">
           &ldquo;{review.quote}&rdquo;
         </blockquote>
       </div>
-      <div className="mt-7 flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink">
-          <span className="text-[10px] font-normal tracking-[0.04em] text-cream">
+      <div className="mt-5 flex items-center gap-2.5 sm:mt-7 sm:gap-3">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink sm:h-9 sm:w-9">
+          <span className="text-[9px] font-normal tracking-[0.04em] text-cream sm:text-[10px]">
             {review.avatar}
           </span>
         </div>
         <div>
-          <p className="text-[12.5px] font-medium text-ink">{review.name}</p>
-          <p className="text-[9.5px] tracking-[0.1em] text-stone-text">
+          <p className="text-[11px] font-medium text-ink sm:text-[12.5px]">{review.name}</p>
+          <p className="text-[8.5px] tracking-[0.1em] text-stone-text sm:text-[9.5px]">
             {review.project} · {review.city}
           </p>
         </div>

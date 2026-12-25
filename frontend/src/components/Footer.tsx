@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cld } from "@/lib/cloudinary";
 
 const links: { label: string; href: string }[] = [
   { label: "Home", href: "/" },
@@ -32,7 +33,7 @@ export default function Footer() {
               className="mb-8 flex items-center gap-2.5"
             >
               <Image
-                src="/ishaanKitchenLogo.png"
+                src={cld("/ishaanKitchenLogo.png")}
                 alt="Ishaan Kitchen"
                 width={40}
                 height={40}

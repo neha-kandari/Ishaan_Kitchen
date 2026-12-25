@@ -19,9 +19,12 @@ function wrappedOffset(index: number, center: number, length: number) {
 
 const SWIPE_THRESHOLD_PX = 40;
 
+const AUTO_SLIDE_MS = 4500;
+
 export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
   const [center, setCenter] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
   const len = items.length;
 
   const goTo = useCallback((i: number) => setCenter(((i % len) + len) % len), [len]);
@@ -37,6 +40,17 @@ export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [prev, next, lightboxIdx]);
+
+  // Auto-advance — paused while the lightbox is open or the slide is being
+  // hovered/dragged. Resets on every center change (manual or automatic) so
+  // the cadence always reads as "N seconds since the last move."
+  useEffect(() => {
+    if (lightboxIdx !== null || paused || len <= 1) return;
+    const id = setInterval(() => {
+      setCenter((c) => (c + 1) % len);
+    }, AUTO_SLIDE_MS);
+    return () => clearInterval(id);
+  }, [center, len, lightboxIdx, paused]);
 
   // Swipe-to-navigate — the only way to move between slides on a touch
   // screen without hunting for the small, partly off-screen side cards.
@@ -83,6 +97,8 @@ export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
         className="relative mx-auto h-[max(26vw,180px)] max-h-[405px] w-full touch-pan-y select-none overflow-hidden"
         style={{ perspective: "1400px" }}
       >
@@ -121,11 +137,6 @@ export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
                 className="pointer-events-none absolute inset-0 bg-ink/35 transition-opacity duration-500"
                 style={{ opacity: o === 0 ? 0 : 1 }}
               />
-              {o === 0 && (
-                <div className="pointer-events-none absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-                  <p className="font-serif text-sm text-white">{item.caption}</p>
-                </div>
-              )}
             </button>
           );
         })}

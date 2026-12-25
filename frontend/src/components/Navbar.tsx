@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { whatsAppLink } from "@/lib/whatsapp";
+import { cld } from "@/lib/cloudinary";
 
 const BOOK_CONSULTATION_LINK = whatsAppLink(
   "Hi, I'd like to book a consultation for my kitchen/wardrobe."
@@ -104,7 +105,7 @@ export default function Navbar() {
             className="group flex items-center gap-2.5"
           >
             <Image
-              src="/ishaanKitchenLogo.png"
+              src={cld("/ishaanKitchenLogo.png")}
               alt="Ishaan Kitchen"
               width={48}
               height={48}
