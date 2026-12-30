@@ -7,7 +7,6 @@ const BRANDS = [
   { name: "Hettich", src: cld("/brand-logos/Hettich.png") },
   { name: "Centuryply", src: cld("/brand-logos/centuryply.png") },
   { name: "Merino Laminates", src: cld("/brand-logos/merino-laminates.png") },
-  { name: "Innox", src: cld("/brand-logos/Innox.png") },
   { name: "Skydecor", src: cld("/brand-logos/skydecor.png") },
   { name: "Greenply", src: cld("/brand-logos/GreenPly.png") },
   { name: "Tesa", src: cld("/brand-logos/Tessa.png") },
