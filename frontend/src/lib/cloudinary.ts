@@ -24,8 +24,12 @@ export function cld(localPath: string): string {
   // short of q_100's near-lossless-but-absurd 36MB. Desktop bandwidth
   // comfortably covers the difference, especially since only the active
   // and next clip are ever fully fetched at once (see Hero.tsx).
+  //
+  // e_sharpen:60: counteracts the softening that re-encoding always adds,
+  // for a cost confirmed via direct fetch to be noise-level (~2.7KB on a
+  // ~1.89MB clip) — essentially free sharpness.
   if (url.includes("/video/upload/")) {
-    return url.replace("/video/upload/", "/video/upload/vc_h264,q_auto:best/");
+    return url.replace("/video/upload/", "/video/upload/vc_h264,q_auto:best,e_sharpen:60/");
   }
   return url;
 }
@@ -40,7 +44,7 @@ export function cld(localPath: string): string {
 export function cldMobileVideo(localPath: string): string {
   const url = MANIFEST[localPath] ?? localPath;
   if (url.includes("/video/upload/")) {
-    return url.replace("/video/upload/", "/video/upload/vc_h264,q_auto,w_720/");
+    return url.replace("/video/upload/", "/video/upload/vc_h264,q_auto,w_720,e_sharpen:60/");
   }
   return url;
 }
