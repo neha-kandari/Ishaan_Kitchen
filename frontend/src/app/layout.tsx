@@ -30,6 +30,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
+      <head>
+        {/* Hero section's video playback starts fetching from Cloudinary on
+            mount; warming up the connection ahead of that request removes a
+            full DNS+TLS round trip from the time-to-first-frame. */}
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body className="flex min-h-full flex-col bg-cream font-sans text-ink antialiased">
         <Cursor />
         <PageTransition />

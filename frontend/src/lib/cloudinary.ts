@@ -15,8 +15,17 @@ export function cld(localPath: string): string {
   // mobile device emulation, which has no HEVC decoder and fails with
   // MEDIA_ERR_SRC_NOT_SUPPORTED. H.264 is the one codec every browser and
   // device actually decodes, so pin it rather than trust the negotiation.
+  //
+  // q_auto:best: plain `vc_h264` with no quality param still gets
+  // Cloudinary's default re-encode (confirmed via direct fetch: ~1.28MB for
+  // a clip whose original upload was ~2.79MB — already compressed well
+  // below source). q_auto:best re-targets that encode for noticeably
+  // sharper detail (~1.89MB for the same clip, +~48%) while staying far
+  // short of q_100's near-lossless-but-absurd 36MB. Desktop bandwidth
+  // comfortably covers the difference, especially since only the active
+  // and next clip are ever fully fetched at once (see Hero.tsx).
   if (url.includes("/video/upload/")) {
-    return url.replace("/video/upload/", "/video/upload/vc_h264/");
+    return url.replace("/video/upload/", "/video/upload/vc_h264,q_auto:best/");
   }
   return url;
 }

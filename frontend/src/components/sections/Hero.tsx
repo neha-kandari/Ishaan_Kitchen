@@ -87,7 +87,11 @@ export default function Hero() {
     // about, so this cuts wall-clock wait per chunk without any scrubbing.
     // `.load()` resets a clip's rate back to 1, so it has to be reapplied
     // every time a clip is (re)loaded here, not just once at mount.
-    const PLAYBACK_RATE = 1.6;
+    // Mobile GPUs/CPUs decode+render 1080p-derived H.264 with much less
+    // headroom than desktop, so pushing playback 1.6x faster than realtime
+    // is itself a source of dropped frames on phones — natural speed there
+    // trades a few extra seconds of scroll time for actually smooth motion.
+    const PLAYBACK_RATE = isDesktop ? 1.6 : 1;
     const requestFullClip = (i: number) => {
       const clip = clips[i];
       if (!clip || clip.preload === "auto") return;
