@@ -5,7 +5,7 @@ import InViewReveal from "@/components/InViewReveal";
 import { unsplash } from "@/lib/images";
 
 export const metadata: Metadata = {
-  title: "Collections | Arka Kitchen Studio",
+  title: "Collections | Ishaan Kitchen",
   description:
     "Four distinct kitchen design languages — Monolith, Warm Minimal, Contemporary and Signature — each a complete world.",
 };

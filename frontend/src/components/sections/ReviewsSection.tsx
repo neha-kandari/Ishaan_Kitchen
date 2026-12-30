@@ -30,7 +30,7 @@ const REVIEWS = [
   },
   {
     quote:
-      "What sets Arka apart is their complete honesty about materials and time. No surprises, only delight.",
+      "What sets Ishaan Kitchen apart is their complete honesty about materials and time. No surprises, only delight.",
     name: "Pooja Nair",
     city: "Bangalore",
     project: "Signature — 2024",

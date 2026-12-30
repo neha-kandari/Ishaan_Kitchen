@@ -22,7 +22,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Arka Kitchen Studio | Thoughtfully Made",
+  title: "Ishaan Kitchen | Thoughtfully Made",
   description:
     "Premium modular kitchens crafted around the way you live. Architectural design, natural materials and timeless craftsmanship.",
 };

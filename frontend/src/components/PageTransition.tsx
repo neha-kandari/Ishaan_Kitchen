@@ -26,8 +26,8 @@ export default function PageTransition() {
         transition: "opacity 0.4s cubic-bezier(0.16,1,0.3,1)",
       }}
     >
-      <span className="font-serif text-3xl font-light italic text-ink/70">
-        Arka
+      <span className="font-serif text-2xl font-light italic text-ink/70 md:text-3xl">
+        Ishaan Kitchen
       </span>
     </div>
   );

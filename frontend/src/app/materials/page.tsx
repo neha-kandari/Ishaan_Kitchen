@@ -5,9 +5,9 @@ import InViewReveal from "@/components/InViewReveal";
 import { unsplash } from "@/lib/images";
 
 export const metadata: Metadata = {
-  title: "Materials | Arka Kitchen Studio",
+  title: "Materials | Ishaan Kitchen",
   description:
-    "Stone, wood and metal — the material library behind every Arka kitchen, hand-selected from quarries and studios worldwide.",
+    "Stone, wood and metal — the material library behind every Ishaan Kitchen, hand-selected from quarries and studios worldwide.",
 };
 
 const materialGroups = [

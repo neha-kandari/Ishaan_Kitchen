@@ -7,7 +7,7 @@ import { unsplash } from "@/lib/images";
 import { cld } from "@/lib/cloudinary";
 
 export const metadata: Metadata = {
-  title: "Fixtures | Arka Kitchen Studio",
+  title: "Fixtures | Ishaan Kitchen",
   description:
     "Hardware, hinges and fittings — the fixtures that finish every Ishaan kitchen and wardrobe, specified down to the last detail.",
 };

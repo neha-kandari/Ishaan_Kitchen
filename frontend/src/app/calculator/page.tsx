@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import CalculatorPageClient from "./CalculatorPageClient";
 
 export const metadata: Metadata = {
-  title: "Price Calculator | Arka Kitchen Studio",
+  title: "Price Calculator | Ishaan Kitchen",
   description:
-    "A guided, step-by-step estimate for your Arka modular kitchen or wardrobe — layout, measurements, materials, finish and hardware, down to a final price.",
+    "A guided, step-by-step estimate for your modular kitchen or wardrobe from Ishaan Kitchen — layout, measurements, materials, finish and hardware, down to a final price.",
 };
 
 export default function CalculatorPage() {

@@ -19,7 +19,7 @@ interface FormData {
 const studioInfo = [
   { l: "STUDIO", v: "BR-25, Sector 49, Basement 2, near Karma Hyundai, Noida" },
   { l: "PHONE", v: "+91 99996 20205" },
-  { l: "EMAIL", v: "hello@arka.studio" },
+  { l: "EMAIL", v: "hello@ishaankitchen.com" },
 ];
 
 const locationStrip = [
@@ -31,7 +31,7 @@ const locationStrip = [
     l: "STUDIO HOURS",
     v: "Mon–Sat: 10am – 7pm\nSunday: By appointment",
   },
-  { l: "CONTACT", v: "+91 99996 20205\nhello@arka.studio" },
+  { l: "CONTACT", v: "+91 99996 20205\nhello@ishaankitchen.com" },
   { l: "SHOWROOMS", v: "Noida · New Delhi\nGurugram · Bangalore" },
 ];
 
@@ -73,7 +73,7 @@ export default function ContactContent() {
             <div className="absolute inset-0 bg-gradient-to-b from-dark/30 to-dark/65" />
             <div className="absolute inset-0 flex flex-col justify-end p-16 text-bg-warm">
               <p className="mb-4 text-label text-accent">
-                Arka Kitchen Studio
+                Ishaan Kitchen
               </p>
               <h2 className="mb-6 font-serif font-light leading-[1.05] text-bg-warm text-[clamp(2rem,3vw,3.5rem)]">
                 Let&rsquo;s Build Something

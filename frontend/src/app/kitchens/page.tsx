@@ -4,9 +4,9 @@ import { unsplash } from "@/lib/images";
 import KitchensGrid from "./KitchensGrid";
 
 export const metadata: Metadata = {
-  title: "Our Kitchens | Arka Kitchen Studio",
+  title: "Our Kitchens | Ishaan Kitchen",
   description:
-    "Browse Arka's portfolio of contemporary, minimal, classic, luxury and compact kitchen designs.",
+    "Browse Ishaan Kitchen's portfolio of contemporary, minimal, classic, luxury and compact kitchen designs.",
 };
 
 export default function KitchensPage() {

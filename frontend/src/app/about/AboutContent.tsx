@@ -114,8 +114,8 @@ export default function AboutContent() {
             <InViewReveal delay={180}>
               <p className="mb-6 max-w-[480px] text-body text-[17px] text-ink-muted">
                 Founded in 2014 by Priya Mehta after a decade of residential
-                architecture practice in London, Arka was born from one
-                conviction: that the kitchen deserves the same design
+                architecture practice in London, Ishaan Kitchen was born from
+                one conviction: that the kitchen deserves the same design
                 intelligence as every other part of the home.
               </p>
             </InViewReveal>
@@ -134,7 +134,7 @@ export default function AboutContent() {
             >
               <Image
                 src={unsplash("1758565811352-a439bd6f956e", 800, 1000)}
-                alt="Arka kitchen design studio philosophy"
+                alt="Ishaan Kitchen design studio philosophy"
                 fill
                 className="object-cover"
                 sizes="(min-width: 768px) 45vw, 100vw"

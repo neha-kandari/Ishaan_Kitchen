@@ -5,9 +5,9 @@ import InViewReveal from "@/components/InViewReveal";
 import { unsplash } from "@/lib/images";
 
 export const metadata: Metadata = {
-  title: "Our Process | Arka Kitchen Studio",
+  title: "Our Process | Ishaan Kitchen",
   description:
-    "From first consultation to final reveal — the seven-stage Arka process, 16 to 26 weeks from brief to bespoke kitchen.",
+    "From first consultation to final reveal — the seven-stage Ishaan Kitchen process, 16 to 26 weeks from brief to bespoke kitchen.",
 };
 
 const steps = [
