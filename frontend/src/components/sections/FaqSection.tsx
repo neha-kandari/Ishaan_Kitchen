@@ -14,7 +14,7 @@ const faqs = [
   },
   {
     q: "What warranty do you offer?",
-    a: "Every Arka kitchen comes with a 10-year structural warranty covering cabinetry, hardware, and joinery. Natural stone and solid wood surfaces carry a 5-year warranty against defects in workmanship. We also offer an annual maintenance programme to keep your kitchen in perfect condition.",
+    a: "Every Ishaan Kitchen comes with a 10-year structural warranty covering cabinetry, hardware, and joinery. Natural stone and solid wood surfaces carry a 5-year warranty against defects in workmanship. We also offer an annual maintenance programme to keep your kitchen in perfect condition.",
   },
   {
     q: "Can you work with my existing architect or designer?",
@@ -54,18 +54,6 @@ export default function FaqSection() {
               <p className="mb-6 max-w-[300px] text-body text-[14px] text-ink-muted md:mb-10">
                 Designing a kitchen is a considered investment. Here are the
                 questions our clients ask most.
-              </p>
-            </Reveal>
-            <Reveal delay={0.24}>
-              <p className="text-[12px] tracking-[0.1em] text-accent">
-                STILL HAVE QUESTIONS?
-                <br />
-                <a
-                  href="mailto:hello@arka.studio"
-                  className="border-b border-border pb-0.5 text-ink"
-                >
-                  hello@arka.studio
-                </a>
               </p>
             </Reveal>
           </div>
