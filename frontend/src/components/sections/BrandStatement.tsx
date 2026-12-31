@@ -8,7 +8,6 @@ const PRIMARY = [
   {
     n: "01",
     title: "Kitchen Design",
-    desc: "End-to-end kitchens in stone and solid joinery — designed, built and installed by one team.",
     img: cld("/gallery/kitchen/kitchen-05.jpg"),
     alt: "Modern Ishaan Kitchen with island seating",
     href: "/gallery?type=kitchen",
@@ -16,7 +15,6 @@ const PRIMARY = [
   {
     n: "02",
     title: "Wardrobe Design",
-    desc: "Sliding, corner and walk-in wardrobe systems, tailored to your bedroom and how you dress.",
     img: cld("/gallery/wardrobe/wardrobe-05.jpg"),
     alt: "Walk-in Ishaan wardrobe with backlit glass shutters",
     href: "/gallery?type=wardrobe",
@@ -24,7 +22,6 @@ const PRIMARY = [
   {
     n: "03",
     title: "Bathroom Design",
-    desc: "Vanity units, storage and wet-area fit-outs finished with the same joinery and stone detailing as our kitchens.",
     img: unsplash("1584622650111-993a426fbf0a", 1200, 900),
     alt: "Modern bathroom with dark vanity and glass shower",
     href: "/gallery?type=bathroom",
@@ -32,7 +29,6 @@ const PRIMARY = [
   {
     n: "04",
     title: "TV Panel Designing",
-    desc: "Media walls and TV units in matching joinery, finished to blend into the rest of the room.",
     img: unsplash("1649070608089-de12f3514129", 1200, 900),
     alt: "Living room with a wall-mounted TV and a wood media console",
     href: "/gallery?type=tvpanel",
@@ -80,15 +76,9 @@ export default function BrandStatement() {
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 p-5 md:p-9">
-                  <p className="mb-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-cream/70 md:mb-2 md:text-[10px] md:tracking-[0.25em]">
-                    {p.n} — Primary Service
-                  </p>
-                  <h3 className="mb-1.5 font-serif text-[1.35rem] leading-tight text-cream md:mb-2.5 md:text-[clamp(1.6rem,2.6vw,2.4rem)]">
+                  <h3 className="font-serif text-[1.35rem] leading-tight text-cream md:text-[clamp(1.6rem,2.6vw,2.4rem)]">
                     {p.title}
                   </h3>
-                  <p className="max-w-[230px] text-[11.5px] leading-relaxed text-cream/75 md:max-w-[380px] md:text-[13px]">
-                    {p.desc}
-                  </p>
                 </div>
               </Link>
             </Reveal>
