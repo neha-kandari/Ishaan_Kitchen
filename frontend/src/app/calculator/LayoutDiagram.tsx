@@ -226,12 +226,15 @@ export default function LayoutDiagram({
       </>
     );
   } else if (id === "u-shape") {
-    // Left margin wider than other shapes' (20 vs 12) to leave room for A's
+    // Left margin wider than other shapes' (28 vs 12) to leave room for A's
     // rotated label outside the left arm; B's pixel range is capped a bit
-    // below the other shapes' (96 vs the usual ~108) so C's arm can never
-    // push its own outside label past the right edge of the canvas.
-    const leftX = 20;
-    const bw = dims ? lenPx(dims.B, 60, 96) : 96;
+    // below the other shapes' (86 vs the usual ~108) so C's arm can never
+    // push its own outside label past the right edge of the canvas. The
+    // 10px gap between each dimension line and its label (not the ~6px
+    // first tried) is load-bearing — anything tighter and the rotated
+    // text's own width overlapped the line (confirmed visually).
+    const leftX = 28;
+    const bw = dims ? lenPx(dims.B, 60, 86) : 86;
     const ah = dims ? lenPx(dims.A, 40, 80) : 80;
     const ch = dims ? lenPx(dims.C, 40, 80) : 80;
     const rightX = leftX + bw - thickness;
@@ -248,7 +251,7 @@ export default function LayoutDiagram({
             matter how close the arms are. */}
         <VDimOutside
           lineX={leftX - 8}
-          labelX={leftX - 14}
+          labelX={leftX - 18}
           y1={20}
           y2={20 + ah}
           label={lbl("A", dims?.A ?? 0)}
@@ -257,7 +260,7 @@ export default function LayoutDiagram({
         />
         <VDimOutside
           lineX={rightX + thickness + 8}
-          labelX={rightX + thickness + 14}
+          labelX={rightX + thickness + 18}
           y1={20 + ah - ch}
           y2={20 + ah}
           label={lbl("C", dims?.C ?? 0)}
