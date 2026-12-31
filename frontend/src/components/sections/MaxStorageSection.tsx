@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
 import { cld } from "@/lib/cloudinary";
 
@@ -13,6 +13,7 @@ const STATS = [
 ];
 
 export default function MaxStorageSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
 
@@ -23,8 +24,31 @@ export default function MaxStorageSection() {
     setMuted(v.muted);
   };
 
+  // Stops playback (and so its audio) the moment this section leaves the
+  // viewport in either direction, and resumes it on the way back in —
+  // also saves decode/CPU cost from a video running unseen off-screen.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="border-b border-ink/10 bg-beige py-20 md:py-28">
+    <section ref={sectionRef} className="border-b border-ink/10 bg-beige py-20 md:py-28">
       <div className="mx-auto max-w-[1600px] px-6 md:px-16 lg:px-24">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-16">
           <div>
@@ -68,10 +92,10 @@ export default function MaxStorageSection() {
               <video
                 ref={videoRef}
                 src={videoSrc}
-                autoPlay
                 muted
                 loop
                 playsInline
+                preload="metadata"
                 className="h-full w-full object-contain"
               />
               <button

@@ -11,6 +11,14 @@ export default function Cursor() {
   const rafRef = useRef(0);
 
   useEffect(() => {
+    // This cursor-follow effect is CSS-hidden on touch devices (see the
+    // `@media (pointer: fine)` guard in globals.css) but without this check
+    // the mousemove/mouseover listeners and the rAF loop below would still
+    // run forever on every phone visit — pure wasted CPU/battery toward an
+    // effect nobody ever sees there, since touch devices never fire
+    // mousemove at all.
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
     const handleMove = (e: MouseEvent) => {
       posRef.current = { x: e.clientX, y: e.clientY };
       if (dotRef.current) {
