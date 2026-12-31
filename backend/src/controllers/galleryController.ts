@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Request, Response } from "express";
 import { GalleryImageModel } from "../models/GalleryImage.js";
-import { deleteGalleryImageAsset, uploadGalleryImage } from "../storage/cloudinaryUpload.js";
+import { deleteCloudinaryImage, uploadImage } from "../storage/cloudinaryUpload.js";
 
 const kindSchema = z.enum(["kitchen", "wardrobe", "bathroom", "tvpanel"]);
 
@@ -70,7 +70,7 @@ export async function createGalleryImage(req: Request, res: Response): Promise<v
 
   let uploaded;
   try {
-    uploaded = await uploadGalleryImage(file.buffer, meta.kind, randomUUID());
+    uploaded = await uploadImage(file.buffer, `gallery/${meta.kind}`, randomUUID());
   } catch (err) {
     res.status(502).json({ error: err instanceof Error ? err.message : "Upload to Cloudinary failed" });
     return;
@@ -123,7 +123,7 @@ export async function updateGalleryImage(req: Request, res: Response): Promise<v
     }
     let uploaded;
     try {
-      uploaded = await uploadGalleryImage(file.buffer, doc.kind, randomUUID());
+      uploaded = await uploadImage(file.buffer, `gallery/${doc.kind}`, randomUUID());
     } catch (err) {
       res.status(502).json({ error: err instanceof Error ? err.message : "Upload to Cloudinary failed" });
       return;
@@ -133,7 +133,7 @@ export async function updateGalleryImage(req: Request, res: Response): Promise<v
     doc.url = uploaded.url;
     doc.width = uploaded.width;
     doc.height = uploaded.height;
-    await deleteGalleryImageAsset(previousPublicId);
+    await deleteCloudinaryImage(previousPublicId);
   }
 
   await doc.save();
@@ -146,7 +146,7 @@ export async function deleteGalleryImage(req: Request, res: Response): Promise<v
     res.status(404).json({ error: "Image not found" });
     return;
   }
-  await deleteGalleryImageAsset(doc.publicId);
+  await deleteCloudinaryImage(doc.publicId);
   await doc.deleteOne();
   res.status(204).send();
 }

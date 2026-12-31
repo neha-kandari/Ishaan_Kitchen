@@ -22,14 +22,16 @@ export interface CloudinaryUploadResult {
   height: number;
 }
 
-/** Uploads a gallery photo straight to Cloudinary — the admin panel never
- * stores image bytes on this server, only the resulting Cloudinary URL. */
-export async function uploadGalleryImage(
+/** Uploads an admin-managed photo straight to Cloudinary — the admin panel
+ * never stores image bytes on this server, only the resulting Cloudinary
+ * URL. `folder` is the path under `ishaan-kitchen/` the asset is filed
+ * under (e.g. `gallery/kitchen`, `service-cards`). */
+export async function uploadImage(
   buffer: Buffer,
-  kind: string,
+  folder: string,
   filename: string
 ): Promise<CloudinaryUploadResult> {
-  const publicId = `ishaan-kitchen/gallery/${kind}/${filename}`;
+  const publicId = `ishaan-kitchen/${folder}/${filename}`;
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const signature = sign({ public_id: publicId, timestamp });
 
@@ -60,7 +62,7 @@ export async function uploadGalleryImage(
   };
 }
 
-export async function deleteGalleryImageAsset(publicId: string): Promise<void> {
+export async function deleteCloudinaryImage(publicId: string): Promise<void> {
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const signature = sign({ public_id: publicId, timestamp });
 
