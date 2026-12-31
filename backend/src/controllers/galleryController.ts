@@ -97,7 +97,12 @@ const updateMetaSchema = z.object({
   caption: z.string().min(1).max(300).optional(),
   tag: z.string().min(1).max(100).optional(),
   order: z.coerce.number().int().optional(),
-  archived: z.coerce.boolean().optional(),
+  // Not z.coerce.boolean() — multipart form fields arrive as strings, and
+  // Boolean("false") is true in JS, which would make "unarchive" a no-op.
+  archived: z
+    .union([z.boolean(), z.enum(["true", "false"])])
+    .transform((v) => v === true || v === "true")
+    .optional(),
 });
 
 export async function updateGalleryImage(req: Request, res: Response): Promise<void> {
