@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
+import Preloader from "@/components/Preloader";
 import PageTransition from "@/components/PageTransition";
 import ScrollTriggerRefresh from "@/components/ScrollTriggerRefresh";
 import ScrollToTopOnLoad from "@/components/ScrollToTopOnLoad";
@@ -11,14 +12,14 @@ import ScrollToTopOnLoad from "@/components/ScrollToTopOnLoad";
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500"],
   style: ["normal", "italic"],
 });
 
 const manrope = Manrope({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       </head>
       <body className="flex min-h-full flex-col bg-cream font-sans text-ink antialiased">
+        <Preloader />
         <Cursor />
         <PageTransition />
         <ScrollTriggerRefresh />

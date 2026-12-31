@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, Observer } from "@/lib/gsap";
 import { cld, cldMobileVideo } from "@/lib/cloudinary";
+import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 
 // Clips chained end-to-end for the scroll-scrubbed walkthrough. The hard
 // swap between them at each "ended" event reads as one continuous film,
@@ -122,9 +123,7 @@ export default function Hero() {
     // sequence through to the end without further gestures. ──
     const SCROLL_STEPS = isDesktop ? 4 : 1;
 
-    const html = document.documentElement;
-    const previousOverflow = html.style.overflow;
-    html.style.overflow = "hidden";
+    lockScroll();
 
     let started = false;
     let finished = false;
@@ -161,7 +160,7 @@ export default function Hero() {
       if (finished) return;
       finished = true;
       gsap.to(endEls, { autoAlpha: 1, duration: 0.6, ease: "power2.out" });
-      html.style.overflow = previousOverflow;
+      unlockScroll();
       observer.kill();
     };
 
@@ -277,7 +276,10 @@ export default function Hero() {
 
     return () => {
       observer.kill();
-      html.style.overflow = previousOverflow;
+      if (!finished) {
+        finished = true;
+        unlockScroll();
+      }
       skipToEndRef.current = () => {};
       clips.forEach((clip, i) => {
         clip.removeEventListener("ended", endedHandlers[i]);
