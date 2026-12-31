@@ -22,9 +22,11 @@ const SWIPE_THRESHOLD_PX = 40;
 const AUTO_SLIDE_MS = 4500;
 
 export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [center, setCenter] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
   const len = items.length;
 
   const goTo = useCallback((i: number) => setCenter(((i % len) + len) % len), [len]);
@@ -41,16 +43,31 @@ export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [prev, next, lightboxIdx]);
 
-  // Auto-advance — paused while the lightbox is open or the slide is being
-  // hovered/dragged. Resets on every center change (manual or automatic) so
-  // the cadence always reads as "N seconds since the last move."
+  // Only runs the auto-advance timer while the carousel is actually on
+  // screen — hover-pause alone doesn't help on touch devices (no hover
+  // event ever fires there), so without this check the interval kept
+  // re-rendering every 4.5s indefinitely even scrolled far out of view.
   useEffect(() => {
-    if (lightboxIdx !== null || paused || len <= 1) return;
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.2,
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-advance — paused while the lightbox is open, the slide is being
+  // hovered/dragged, or the carousel is off-screen. Resets on every center
+  // change (manual or automatic) so the cadence always reads as "N seconds
+  // since the last move."
+  useEffect(() => {
+    if (lightboxIdx !== null || paused || !inView || len <= 1) return;
     const id = setInterval(() => {
       setCenter((c) => (c + 1) % len);
     }, AUTO_SLIDE_MS);
     return () => clearInterval(id);
-  }, [center, len, lightboxIdx, paused]);
+  }, [center, len, lightboxIdx, paused, inView]);
 
   // Swipe-to-navigate — the only way to move between slides on a touch
   // screen without hunting for the small, partly off-screen side cards.
@@ -93,6 +110,7 @@ export default function GalleryCarousel3D({ items }: GalleryCarousel3DProps) {
   return (
     <div>
       <div
+        ref={containerRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

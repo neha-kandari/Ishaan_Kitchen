@@ -97,6 +97,7 @@ const ITEMS = [
 // md breakpoint — no JS device branching, so there's nothing for server
 // and client to disagree about, and only ever one <video> instance.
 export default function KitchenComparison() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [activeItem, setActiveItem] = useState(0);
   const [muted, setMuted] = useState(true);
@@ -116,6 +117,26 @@ export default function KitchenComparison() {
   const listenerCleanupRef = useRef<(() => void) | null>(null);
   const isManual = useRef(false);
   const manualTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Pause (and so mute the audio of) this autoplaying/looping video once it
+  // scrolls out of view, resuming on the way back in — same fix applied to
+  // MaxStorageSection's video, same reasoning: no point decoding frames and
+  // driving the accordion's timeupdate handler for a video nobody can see.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const v = videoRef.current;
+        if (!v) return;
+        if (entry.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const observers: ResizeObserver[] = [];
@@ -301,7 +322,7 @@ export default function KitchenComparison() {
   const cursorTop = DOT_D / 2 + trackLen * progress;
 
   return (
-    <section className="bg-beige px-5 py-14 md:px-14 md:py-18">
+    <section ref={sectionRef} className="bg-beige px-5 py-14 md:px-14 md:py-18">
       <div className="mx-auto max-w-[1280px]">
         <div className="kc-grid">
           {/* Timeline — desktop only */}
@@ -458,10 +479,10 @@ export default function KitchenComparison() {
                 <video
                   ref={setVideoRef}
                   src={kitchenVideo}
-                  autoPlay
                   muted
                   loop
                   playsInline
+                  preload="metadata"
                   style={{
                     width: "100%",
                     height: "100%",
