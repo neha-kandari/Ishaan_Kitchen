@@ -21,10 +21,19 @@ const KIND_LABELS: Record<GalleryKind, string> = {
   tvpanel: "TV Panel",
 };
 
+type ViewFilter = "active" | "archived" | "all";
+
+const VIEW_LABELS: Record<ViewFilter, string> = {
+  active: "Live",
+  archived: "Archived",
+  all: "All",
+};
+
 export default function GalleryPage() {
   const [kind, setKind] = useState<GalleryKind>("kitchen");
   const [images, setImages] = useState<GalleryImage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<ViewFilter>("active");
 
   function reload(selectedKind: GalleryKind) {
     setImages(null);
@@ -39,22 +48,42 @@ export default function GalleryPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
+  const visibleImages = images?.filter((image) =>
+    view === "all" ? true : view === "archived" ? image.archived : !image.archived
+  );
+
   return (
     <AdminLayout title="Gallery" subtitle="Kitchen, Wardrobe, Bathroom &amp; TV Panel Photos">
       <div className="flex flex-col gap-6">
-        <div className="flex items-center gap-2">
-          {(["kitchen", "wardrobe", "bathroom", "tvpanel"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setKind(k)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                kind === k ? "bg-ink text-cream" : "bg-beige/40 text-ink/70 hover:bg-beige/60"
-              }`}
-            >
-              {KIND_LABELS[k]}
-            </button>
-          ))}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {(["kitchen", "wardrobe", "bathroom", "tvpanel"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setKind(k)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  kind === k ? "bg-ink text-cream" : "bg-beige/40 text-ink/70 hover:bg-beige/60"
+                }`}
+              >
+                {KIND_LABELS[k]}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1 rounded-full bg-beige/30 p-1">
+            {(["active", "archived", "all"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setView(v)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  view === v ? "bg-ink text-cream" : "text-ink/60 hover:bg-beige/60"
+                }`}
+              >
+                {VIEW_LABELS[v]}
+              </button>
+            ))}
+          </div>
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -62,13 +91,16 @@ export default function GalleryPage() {
         <UploadForm kind={kind} onUploaded={() => reload(kind)} />
 
         {!images && !error && <p className="text-sm text-stone-text">Loading…</p>}
-        {images && images.length === 0 && (
-          <p className="text-sm text-stone-text">No {KIND_LABELS[kind]} photos yet — add one above.</p>
+        {visibleImages && visibleImages.length === 0 && (
+          <p className="text-sm text-stone-text">
+            No {VIEW_LABELS[view].toLowerCase()} {KIND_LABELS[kind]} photos
+            {view === "active" ? " yet — add one above." : "."}
+          </p>
         )}
 
-        {images && images.length > 0 && (
+        {visibleImages && visibleImages.length > 0 && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {images.map((image) => (
+            {visibleImages.map((image) => (
               <GalleryImageCard
                 key={image.id}
                 image={image}
@@ -210,7 +242,7 @@ function GalleryImageCard({
   }
 
   async function handleDelete() {
-    if (!window.confirm(`Delete "${image.caption}"? This can't be undone.`)) return;
+    if (!window.confirm(`Permanently delete "${image.caption}"? This can't be undone.`)) return;
     setBusy(true);
     setError(null);
     try {
@@ -222,13 +254,32 @@ function GalleryImageCard({
     }
   }
 
+  async function handleToggleArchive() {
+    setBusy(true);
+    setError(null);
+    try {
+      await updateGalleryImage(image.id, { archived: !image.archived });
+      onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update");
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-stone/40 bg-cream p-4">
-      <img
-        src={imageUrl(image)}
-        alt={image.alt}
-        className="h-40 w-full rounded-lg object-cover"
-      />
+      <div className="relative">
+        <img
+          src={imageUrl(image)}
+          alt={image.alt}
+          className="h-40 w-full rounded-lg object-cover"
+        />
+        {image.archived && (
+          <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-cream">
+            Archived
+          </span>
+        )}
+      </div>
       <input
         type="text"
         value={caption}
@@ -275,6 +326,14 @@ function GalleryImageCard({
           className="rounded-lg bg-ink px-3 py-1.5 text-xs font-medium tracking-wide text-cream transition-opacity hover:opacity-90 disabled:opacity-40"
         >
           {busy ? "Saving…" : "Save"}
+        </button>
+        <button
+          type="button"
+          onClick={handleToggleArchive}
+          disabled={busy}
+          className="rounded-lg border border-stone/50 px-3 py-1.5 text-xs font-medium text-ink/70 hover:bg-beige/40 disabled:opacity-40"
+        >
+          {image.archived ? "Restore" : "Archive"}
         </button>
         <button
           type="button"

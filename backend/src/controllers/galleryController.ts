@@ -30,7 +30,9 @@ function toPublicShape(doc: {
 
 export async function listGallery(req: Request, res: Response): Promise<void> {
   const kind = kindSchema.parse(req.query.kind);
-  const images = await GalleryImageModel.find({ kind }).sort({ order: 1, createdAt: 1 }).lean();
+  const images = await GalleryImageModel.find({ kind, archived: { $ne: true } })
+    .sort({ order: 1, createdAt: 1 })
+    .lean();
   res.json(images.map(toPublicShape));
 }
 
@@ -41,6 +43,7 @@ export async function listAdminGallery(req: Request, res: Response): Promise<voi
     images.map((doc) => ({
       ...toPublicShape(doc),
       order: doc.order,
+      archived: Boolean(doc.archived),
     }))
   );
 }
@@ -86,7 +89,7 @@ export async function createGalleryImage(req: Request, res: Response): Promise<v
     order: count,
   });
 
-  res.status(201).json({ ...toPublicShape(doc), order: doc.order });
+  res.status(201).json({ ...toPublicShape(doc), order: doc.order, archived: Boolean(doc.archived) });
 }
 
 const updateMetaSchema = z.object({
@@ -94,6 +97,7 @@ const updateMetaSchema = z.object({
   caption: z.string().min(1).max(300).optional(),
   tag: z.string().min(1).max(100).optional(),
   order: z.coerce.number().int().optional(),
+  archived: z.coerce.boolean().optional(),
 });
 
 export async function updateGalleryImage(req: Request, res: Response): Promise<void> {
@@ -128,7 +132,7 @@ export async function updateGalleryImage(req: Request, res: Response): Promise<v
   }
 
   await doc.save();
-  res.json({ ...toPublicShape(doc), order: doc.order });
+  res.json({ ...toPublicShape(doc), order: doc.order, archived: Boolean(doc.archived) });
 }
 
 export async function deleteGalleryImage(req: Request, res: Response): Promise<void> {

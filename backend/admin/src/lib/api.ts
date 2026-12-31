@@ -136,7 +136,7 @@ export function createGalleryImage(
 
 export function updateGalleryImage(
   id: string,
-  fields: Partial<{ alt: string; caption: string; tag: string; order: number }>,
+  fields: Partial<{ alt: string; caption: string; tag: string; order: number; archived: boolean }>,
   file?: File
 ) {
   const form = new FormData();
@@ -145,6 +145,7 @@ export function updateGalleryImage(
   if (fields.caption !== undefined) form.append("caption", fields.caption);
   if (fields.tag !== undefined) form.append("tag", fields.tag);
   if (fields.order !== undefined) form.append("order", String(fields.order));
+  if (fields.archived !== undefined) form.append("archived", String(fields.archived));
   return requestForm<GalleryImage>(`/api/admin/gallery/${id}`, "PUT", form);
 }
 

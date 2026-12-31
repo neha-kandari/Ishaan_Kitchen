@@ -111,4 +111,5 @@ export interface GalleryImage {
   width: number;
   height: number;
   order: number;
+  archived: boolean;
 }
