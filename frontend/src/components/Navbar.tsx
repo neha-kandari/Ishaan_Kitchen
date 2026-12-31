@@ -105,7 +105,7 @@ export default function Navbar() {
             className="group flex items-center gap-2.5"
           >
             <Image
-              src={cld("/Logo.png")}
+              src={transparent ? cld("/LogoLight.png") : cld("/Logo.png")}
               alt="Ishaan Kitchen"
               width={637}
               height={524}
