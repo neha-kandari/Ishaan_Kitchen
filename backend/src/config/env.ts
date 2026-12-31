@@ -23,4 +23,6 @@ export const env = {
   cloudinaryCloudName: required("CLOUDINARY_CLOUD_NAME"),
   cloudinaryApiKey: required("CLOUDINARY_API_KEY"),
   cloudinaryApiSecret: required("CLOUDINARY_API_SECRET"),
+  googlePlacesApiKey: process.env.GOOGLE_PLACES_API_KEY,
+  googlePlaceId: process.env.GOOGLE_PLACE_ID,
 };
