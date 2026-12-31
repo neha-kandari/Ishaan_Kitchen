@@ -107,10 +107,10 @@ export default function Navbar() {
             <Image
               src={cld("/Logo.png")}
               alt="Ishaan Kitchen"
-              width={48}
-              height={48}
+              width={637}
+              height={524}
               priority
-              className="h-10 w-10 rounded-full object-contain transition-opacity duration-300 group-hover:opacity-80 md:h-12 md:w-12"
+              className="h-10 w-auto object-contain transition-opacity duration-300 group-hover:opacity-80 md:h-12"
             />
           </Link>
 
