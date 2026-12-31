@@ -36,14 +36,14 @@ const values: { label: string; img: string; alt: string }[] = [
 
 const craftStats: [string, string][] = [
   ["12", "Years"],
-  ["180+", "Kitchens"],
+  ["4500+", "Kitchens"],
   ["8", "Cities"],
 ];
 
 const commitmentStats = [
-  { n: "10", l: "Year Warranty" },
-  { n: "∞", l: "Lifetime Support" },
-  { n: "180+", l: "Kitchens Delivered" },
+  { n: "10", l: "Year Hardware Warranty" },
+  { n: "4500+", l: "Kitchens Delivered" },
+  { n: "2000+", l: "Wardrobes Delivered" },
   { n: "100%", l: "Client Satisfaction" },
 ];
 
@@ -354,10 +354,10 @@ export default function AboutContent() {
             <div className="grid grid-cols-2 gap-px bg-cream/10">
               {commitmentStats.map(({ n, l }) => (
                 <div key={l} className="bg-dark p-5 md:p-8">
-                  <p className="mb-2 font-serif font-light text-accent text-[clamp(2rem,6vw,3rem)]">
+                  <p className="mb-2 font-serif font-light text-cream text-[clamp(2rem,6vw,3rem)]">
                     {n}
                   </p>
-                  <p className="text-label text-cream/50">{l}</p>
+                  <p className="text-label text-cream/60">{l}</p>
                 </div>
               ))}
             </div>
