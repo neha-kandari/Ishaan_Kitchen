@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Request, Response } from "express";
 import { LeadModel } from "../models/Lead.js";
+import { sendLeadNotification } from "../lib/mailer.js";
 
 const createLeadSchema = z.object({
   kind: z.enum(["kitchen", "wardrobe"]),
@@ -16,6 +17,9 @@ export async function createLead(req: Request, res: Response): Promise<void> {
   const body = createLeadSchema.parse(req.body);
   const lead = await LeadModel.create(body);
   res.status(201).json({ id: lead._id });
+  sendLeadNotification(lead).catch((error) => {
+    console.error("Failed to send lead notification email:", error);
+  });
 }
 
 export async function listLeads(_req: Request, res: Response): Promise<void> {
