@@ -159,19 +159,11 @@ function KitchenEditor({
   config: KitchenPricingConfig;
   setConfig: (c: KitchenPricingConfig) => void;
 }) {
-  const avgFinishRate = config.finishOptions.length
-    ? Math.round(
-        config.finishOptions.reduce((sum, f) => sum + f.ratePerSqft, 0) / config.finishOptions.length
-      )
-    : 0;
-
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4">
         <StatCard label="Layouts" value={String(config.layouts.length)} />
         <StatCard label="Finishes" value={String(config.finishOptions.length)} />
-        <StatCard label="Avg. finish rate / sqft" value={`₹${avgFinishRate.toLocaleString("en-IN")}`} />
-        <StatCard label="Drawer brands" value={String(config.drawerBrands.length)} />
       </div>
 
       <section>
@@ -296,18 +288,10 @@ function WardrobeEditor({
   config: WardrobePricingConfig;
   setConfig: (c: WardrobePricingConfig) => void;
 }) {
-  const avgFinishRate = config.finishOptions.length
-    ? Math.round(
-        config.finishOptions.reduce((sum, f) => sum + f.ratePerSqft, 0) / config.finishOptions.length
-      )
-    : 0;
-
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4">
         <StatCard label="Finishes" value={String(config.finishOptions.length)} />
-        <StatCard label="Avg. finish rate / sqft" value={`₹${avgFinishRate.toLocaleString("en-IN")}`} />
-        <StatCard label="Drawer channels" value={String(config.drawerChannelOptions.length)} />
         <StatCard label="Accessories" value={String(config.accessories.length)} />
       </div>
 
