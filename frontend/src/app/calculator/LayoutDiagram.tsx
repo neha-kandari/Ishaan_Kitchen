@@ -2,10 +2,11 @@
  * l-shape / u-shape, with 2 or 3 labeled sides (A, B, C). Stands in for the
  * PDF's "enclose images of each shape" request — a drawn diagram fits this
  * site's visual language better than stock photography, and can show the
- * actual entered measurements to scale. Every label is connected to its
- * wall by a short arrow rather than relying on nearby placement alone —
- * the u-shape in particular has three walls packed into one small frame,
- * and proximity stopped being enough to tell them apart. */
+ * actual entered measurements to scale. Every wall is measured with a
+ * proper dimension line — a double-headed arrow spanning the wall's full
+ * length, offset just clear of it, with the label riding alongside — the
+ * same convention architectural drawings use, rather than a short arrow
+ * pointing at a label from a distance. */
 
 const FT_MIN = 4;
 const FT_MAX = 20;
@@ -23,12 +24,14 @@ function Label({
   x,
   y,
   anchor = "middle",
+  rotate,
   fill,
   children,
 }: {
   x: number;
   y: number;
   anchor?: "start" | "middle" | "end";
+  rotate?: boolean;
   fill: string;
   children: React.ReactNode;
 }) {
@@ -37,6 +40,7 @@ function Label({
       x={x}
       y={y}
       textAnchor={anchor}
+      transform={rotate ? `rotate(-90 ${x} ${y})` : undefined}
       className="font-sans"
       style={{ fontSize: 9, fontWeight: 600, letterSpacing: 0.3, fill }}
     >
@@ -45,10 +49,10 @@ function Label({
   );
 }
 
-/** Short leader line from near a label to the wall it names, arrowhead
- * resting right on the wall's edge so the connection reads unambiguously
- * even when two labels sit close together. */
-function Arrow({
+/** A dimension line: a straight double-headed arrow, offset just clear of
+ * the wall it measures, spanning the wall's exact length — arrowheads
+ * point outward at both ends, the same convention a measured drawing uses. */
+function DimLine({
   x1,
   y1,
   x2,
@@ -71,8 +75,102 @@ function Arrow({
       y2={y2}
       stroke={stroke}
       strokeWidth={1}
+      markerStart={`url(#${markerId})`}
       markerEnd={`url(#${markerId})`}
     />
+  );
+}
+
+/** Horizontal dimension line spanning [x1, x2] at a fixed y, with its label
+ * centered beneath (or above, for `labelAbove`) it. */
+function HDim({
+  x1,
+  x2,
+  y,
+  label,
+  stroke,
+  markerId,
+  labelAbove,
+}: {
+  x1: number;
+  x2: number;
+  y: number;
+  label: React.ReactNode;
+  stroke: string;
+  markerId: string;
+  labelAbove?: boolean;
+}) {
+  const midX = (x1 + x2) / 2;
+  return (
+    <>
+      <DimLine x1={x1} y1={y} x2={x2} y2={y} stroke={stroke} markerId={markerId} />
+      <Label x={midX} y={labelAbove ? y - 6 : y + 12} fill={stroke}>
+        {label}
+      </Label>
+    </>
+  );
+}
+
+/** Vertical dimension line spanning [y1, y2] at a fixed x, with its label
+ * beside it (to the right, or left for `labelLeft`). */
+function VDim({
+  x,
+  y1,
+  y2,
+  label,
+  stroke,
+  markerId,
+  labelLeft,
+}: {
+  x: number;
+  y1: number;
+  y2: number;
+  label: React.ReactNode;
+  stroke: string;
+  markerId: string;
+  labelLeft?: boolean;
+}) {
+  const midY = (y1 + y2) / 2;
+  return (
+    <>
+      <DimLine x1={x} y1={y1} x2={x} y2={y2} stroke={stroke} markerId={markerId} />
+      <Label x={labelLeft ? x - 4 : x + 4} y={midY + 3} anchor={labelLeft ? "end" : "start"} fill={stroke}>
+        {label}
+      </Label>
+    </>
+  );
+}
+
+/** Same as VDim, but with the label rotated to read alongside the line
+ * instead of sitting beside it. Used where two of these might otherwise
+ * sit close enough to collide (the u-shape's two arms) — a rotated label
+ * only needs its own font-height of clearance, not its full text length,
+ * so it stays clear of its neighbor no matter how close the arms are. */
+function VDimOutside({
+  lineX,
+  labelX,
+  y1,
+  y2,
+  label,
+  stroke,
+  markerId,
+}: {
+  lineX: number;
+  labelX: number;
+  y1: number;
+  y2: number;
+  label: React.ReactNode;
+  stroke: string;
+  markerId: string;
+}) {
+  const midY = (y1 + y2) / 2;
+  return (
+    <>
+      <DimLine x1={lineX} y1={y1} x2={lineX} y2={y2} stroke={stroke} markerId={markerId} />
+      <Label x={labelX} y={midY} rotate fill={stroke}>
+        {label}
+      </Label>
+    </>
   );
 }
 
@@ -110,78 +208,78 @@ export default function LayoutDiagram({
 
   if (id === "straight") {
     const aw = dims ? lenPx(dims.A, 60, 116) : 116;
-    const midX = 12 + aw / 2;
     body = (
       <>
-        <rect x={12} y={52} width={aw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        {/* Arrow runs up from the label into the bar's bottom edge. */}
-        <Arrow x1={midX} y1={90} x2={midX} y2={69} stroke={tc} markerId={markerId} />
-        <Label x={midX} y={100} fill={tc}>{lbl("A", dims?.A ?? 0)}</Label>
+        <rect x={12} y={44} width={aw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
+        <HDim x1={12} x2={12 + aw} y={78} label={lbl("A", dims?.A ?? 0)} stroke={tc} markerId={markerId} />
       </>
     );
   } else if (id === "l-shape") {
     const aw = dims ? lenPx(dims.A, 60, 100) : 100;
     const bh = dims ? lenPx(dims.B, 50, 86) : 86;
-    const aMidX = 12 + aw / 2;
-    const bMidY = 20 + bh / 2;
     body = (
       <>
         <rect x={12} y={20} width={aw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
         <rect x={12} y={20} width={thickness} height={bh} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        {/* A: arrow drops from the label into the top bar. B: arrow runs
-            left from the label into the vertical bar. */}
-        <Arrow x1={aMidX} y1={6} x2={aMidX} y2={19} stroke={tc} markerId={markerId} />
-        <Label x={aMidX} y={14} fill={tc}>{lbl("A", dims?.A ?? 0)}</Label>
-        <Arrow x1={46} y1={bMidY} x2={29} y2={bMidY} stroke={tc} markerId={markerId} />
-        <Label x={50} y={bMidY + 3} anchor="start" fill={tc}>{lbl("B", dims?.B ?? 0)}</Label>
+        <HDim x1={12} x2={12 + aw} y={11} label={lbl("A", dims?.A ?? 0)} stroke={tc} markerId={markerId} labelAbove />
+        <VDim x={40} y1={20} y2={20 + bh} label={lbl("B", dims?.B ?? 0)} stroke={tc} markerId={markerId} />
       </>
     );
   } else if (id === "u-shape") {
-    const bw = dims ? lenPx(dims.B, 60, 108) : 108;
+    // Left margin wider than other shapes' (20 vs 12) to leave room for A's
+    // rotated label outside the left arm; B's pixel range is capped a bit
+    // below the other shapes' (96 vs the usual ~108) so C's arm can never
+    // push its own outside label past the right edge of the canvas.
+    const leftX = 20;
+    const bw = dims ? lenPx(dims.B, 60, 96) : 96;
     const ah = dims ? lenPx(dims.A, 40, 80) : 80;
     const ch = dims ? lenPx(dims.C, 40, 80) : 80;
-    const rightX = 12 + bw - thickness;
-    const aMidX = 12 + thickness / 2;
-    const cMidX = rightX + thickness / 2;
-    const baseBottom = 20 + ah;
-    const baseMidX = 12 + bw / 2;
+    const rightX = leftX + bw - thickness;
     body = (
       <>
-        <rect x={12} y={20} width={thickness} height={ah} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        <rect x={12} y={20 + ah - thickness} width={bw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
+        <rect x={leftX} y={20} width={thickness} height={ah} fill={fill} stroke={stroke} strokeWidth={1.5} />
+        <rect x={leftX} y={20 + ah - thickness} width={bw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
         <rect x={rightX} y={20 + ah - ch} width={thickness} height={ch} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        {/* Each of the three walls gets its own label pulled clear into
-            open canvas space, with an arrow pointing back at the wall it
-            names — A above the left arm, C above the right arm, B below
-            the base — so no two labels ever compete for the same spot. */}
-        <Arrow x1={aMidX} y1={6} x2={aMidX} y2={19} stroke={tc} markerId={markerId} />
-        <Label x={aMidX} y={14} fill={tc}>{lbl("A", dims?.A ?? 0)}</Label>
-        {/* Clamped: the right arm's top edge shifts with how A and C
-            compare in length (it shares the base bar's bottom, not top),
-            so when C runs much longer than A its top can push toward or
-            past the canvas edge — keep the arrow landing on-canvas either way. */}
-        <Arrow x1={cMidX} y1={6} x2={cMidX} y2={Math.max(8, 20 + ah - ch - 1)} stroke={tc} markerId={markerId} />
-        <Label x={cMidX} y={14} fill={tc}>{lbl("C", dims?.C ?? 0)}</Label>
-        <Arrow x1={baseMidX} y1={114} x2={baseMidX} y2={baseBottom + 1} stroke={tc} markerId={markerId} />
-        <Label x={baseMidX} y={112} fill={tc}>{lbl("B", dims?.B ?? 0)}</Label>
+        {/* A and C's dimension lines sit just outside their own arm, each
+            with a rotated label — the cavity between the arms can get too
+            narrow for two full side-by-side labels (confirmed: they
+            overlapped there), but a rotated label only needs font-height
+            of clearance, not its text length, so these never collide no
+            matter how close the arms are. */}
+        <VDimOutside
+          lineX={leftX - 8}
+          labelX={leftX - 14}
+          y1={20}
+          y2={20 + ah}
+          label={lbl("A", dims?.A ?? 0)}
+          stroke={tc}
+          markerId={markerId}
+        />
+        <VDimOutside
+          lineX={rightX + thickness + 8}
+          labelX={rightX + thickness + 14}
+          y1={20 + ah - ch}
+          y2={20 + ah}
+          label={lbl("C", dims?.C ?? 0)}
+          stroke={tc}
+          markerId={markerId}
+        />
+        {/* Fixed position, not derived from ah/baseBottom — keeps this
+            clear of the canvas edge even when A's length pushes the base
+            bar's own bottom edge close to it. */}
+        <HDim x1={leftX} x2={leftX + bw} y={108} label={lbl("B", dims?.B ?? 0)} stroke={tc} markerId={markerId} />
       </>
     );
   } else {
     // parallel — two facing runs with an aisle between
     const aw = dims ? lenPx(dims.A, 60, 116) : 116;
     const bw = dims ? lenPx(dims.B, 60, 116) : 116;
-    const aMidX = 12 + aw / 2;
-    const bMidX = 12 + bw / 2;
     body = (
       <>
         <rect x={12} y={28} width={aw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
         <rect x={12} y={76} width={bw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        {/* A's arrow drops into the top run from above; B's rises into the
-            bottom run from below — each clear of the aisle between them. */}
-        <Arrow x1={aMidX} y1={8} x2={aMidX} y2={27} stroke={tc} markerId={markerId} />
-        <Label x={aMidX} y={16} fill={tc}>{lbl("A", dims?.A ?? 0)}</Label>
-        <Arrow x1={bMidX} y1={112} x2={bMidX} y2={93} stroke={tc} markerId={markerId} />
-        <Label x={bMidX} y={117} fill={tc}>{lbl("B", dims?.B ?? 0)}</Label>
+        <HDim x1={12} x2={12 + aw} y={16} label={lbl("A", dims?.A ?? 0)} stroke={tc} markerId={markerId} labelAbove />
+        <HDim x1={12} x2={12 + bw} y={104} label={lbl("B", dims?.B ?? 0)} stroke={tc} markerId={markerId} />
       </>
     );
   }
