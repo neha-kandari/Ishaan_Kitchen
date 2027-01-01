@@ -36,7 +36,7 @@ export default function AdminLayout({
   return (
     <div className="flex min-h-screen bg-bg">
       {/* Sidebar */}
-      <aside className="flex w-64 shrink-0 flex-col border-r border-stone/40 bg-bg-warm">
+      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-stone/40 bg-bg-warm">
         <div className="border-b border-stone/40 px-6 py-7">
           <p className="font-serif text-xl italic leading-none text-ink">Ishaan</p>
           <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-medium tracking-[0.25em] text-stone-text">
