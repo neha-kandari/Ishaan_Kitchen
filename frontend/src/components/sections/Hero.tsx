@@ -9,21 +9,22 @@ import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 // Clips chained end-to-end for the scroll-scrubbed walkthrough. The hard
 // swap between them at each "ended" event reads as one continuous film,
 // not several stitched files, as long as each clip's end-frame lines up
-// with the next clip's start-frame. Scroll gates which chunk plays next on
-// both phones and desktop, and the sequence stops for good once the last
-// clip finishes. One shared set of <video> elements covers every
-// breakpoint — only the overlay copy (intro/end/skip) is duplicated so its
-// type can be sized differently per breakpoint.
+// with the next clip's start-frame. Scroll gates which chunk plays next,
+// and the sequence stops for good once the last clip finishes. Desktop
+// only — phones get their own single autoplaying/looping video below, with
+// no scroll coupling at all.
 const CLIP_PATHS = ["/videos/v1.mp4", "/videos/v2.mp4", "/videos/v3.mp4", "/videos/v4.mp4", "/videos/v5.mp4"];
 const CLIP_SOURCES = CLIP_PATHS.map(cld);
-// Phones get a 720p-capped re-encode of the same clips (~345KB vs ~1.27MB
-// per chunk) — the dominant cost behind slow starts/stutter on mobile data
-// was payload size, not anything in the playback logic.
-const MOBILE_CLIP_SOURCES = CLIP_PATHS.map(cldMobileVideo);
 // Shown on the first clip until it has buffered enough to paint its own
 // first frame, so the section never reads as a blank/black box on a slow
 // connection while the video itself is still loading.
 const FIRST_CLIP_POSTER = cldVideoPoster(CLIP_PATHS[0]);
+
+// Phones: a single dedicated full-bleed background video (no scroll-driven
+// sequence) — just autoplays and loops like a normal hero video.
+const MOBILE_HERO_PATH = "/videos/MobileHero.mp4";
+const MOBILE_HERO_SOURCE = cldMobileVideo(MOBILE_HERO_PATH);
+const MOBILE_HERO_POSTER = cldVideoPoster(MOBILE_HERO_PATH);
 
 const DESKTOP_QUERY = "(min-width: 768px)";
 
@@ -32,23 +33,17 @@ export default function Hero() {
   const desktopIntroRef = useRef<HTMLDivElement>(null);
   const desktopEndRef = useRef<HTMLDivElement>(null);
   const desktopSkipBtnRef = useRef<HTMLButtonElement>(null);
-  const mobileIntroRef = useRef<HTMLDivElement>(null);
-  const mobileEndRef = useRef<HTMLDivElement>(null);
-  const mobileSkipBtnRef = useRef<HTMLButtonElement>(null);
   const skipToEndRef = useRef<() => void>(() => {});
 
   useLayoutEffect(() => {
+    // Desktop-only from here down — phones just autoplay their own single
+    // video via plain HTML attributes, no JS scroll-scrub involved.
+    if (!window.matchMedia(DESKTOP_QUERY).matches) return;
     if (videoRefs.current.some((v) => !v)) return;
     const clips = videoRefs.current as HTMLVideoElement[];
-    const introEls = [desktopIntroRef.current, mobileIntroRef.current].filter(
-      (el): el is HTMLDivElement => el !== null
-    );
-    const endEls = [desktopEndRef.current, mobileEndRef.current].filter(
-      (el): el is HTMLDivElement => el !== null
-    );
-    const skipBtnEls = [desktopSkipBtnRef.current, mobileSkipBtnRef.current].filter(
-      (el): el is HTMLButtonElement => el !== null
-    );
+    const introEls = [desktopIntroRef.current].filter((el): el is HTMLDivElement => el !== null);
+    const endEls = [desktopEndRef.current].filter((el): el is HTMLDivElement => el !== null);
+    const skipBtnEls = [desktopSkipBtnRef.current].filter((el): el is HTMLButtonElement => el !== null);
 
     clips.forEach((clip) => {
       // React/Next SSR doesn't reliably apply the `muted` IDL property from
@@ -60,17 +55,6 @@ export default function Hero() {
       clip.playsInline = true;
     });
 
-    // Must run before any preload/.load() call below: on phones, swap each
-    // clip's source to the 720p-capped encode so every subsequent fetch
-    // pulls the small file instead of the 1080p one the server-rendered
-    // markup points at by default.
-    const isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
-    if (!isDesktop) {
-      clips.forEach((clip, i) => {
-        clip.src = MOBILE_CLIP_SOURCES[i];
-      });
-    }
-
     // Requesting all five clips' full video data in one burst at mount is
     // what was silently breaking mobile playback — under real mobile
     // network conditions the first request would get starved/aborted by
@@ -79,7 +63,7 @@ export default function Hero() {
     // immediately for the chunk-progress math below), the first clip's
     // full bytes requested right away, and each next clip's full download
     // only kicked off once the one before it actually starts playing — so
-    // phones never have more than ~2 full videos in flight at once.
+    // only ~2 full videos are ever in flight at once.
     //
     // Both requestFullClip and the metadata pass below check the clip's
     // *current* preload value rather than a local "already requested" set —
@@ -92,11 +76,7 @@ export default function Hero() {
     // about, so this cuts wall-clock wait per chunk without any scrubbing.
     // `.load()` resets a clip's rate back to 1, so it has to be reapplied
     // every time a clip is (re)loaded here, not just once at mount.
-    // Mobile GPUs/CPUs decode+render 1080p-derived H.264 with much less
-    // headroom than desktop, so pushing playback 1.6x faster than realtime
-    // is itself a source of dropped frames on phones — natural speed there
-    // trades a few extra seconds of scroll time for actually smooth motion.
-    const PLAYBACK_RATE = isDesktop ? 1.6 : 1;
+    const PLAYBACK_RATE = 1.6;
     const requestFullClip = (i: number) => {
       const clip = clips[i];
       if (!clip || clip.preload === "auto") return;
@@ -121,11 +101,9 @@ export default function Hero() {
     gsap.set(clips.slice(1), { autoAlpha: 0 });
     clips.forEach((clip) => clip.pause());
 
-    // ── Scroll-driven scrub across the five stitched clips. Desktop divides
-    // the walkthrough into several chunks per the existing mouse-wheel feel;
-    // phones collapse to a single chunk so one swipe plays the whole
-    // sequence through to the end without further gestures. ──
-    const SCROLL_STEPS = isDesktop ? 4 : 1;
+    // ── Scroll-driven scrub across the five stitched clips, divided into
+    // several chunks per the existing mouse-wheel feel. ──
+    const SCROLL_STEPS = 4;
 
     lockScroll();
 
@@ -298,15 +276,37 @@ export default function Hero() {
   }, []);
 
   return (
-    // Phones get a shorter box than desktop's full 100svh: these clips are
-    // 16:9, and object-cover on a literal full-height portrait box crops
-    // down to a thin sliver of the frame. 78svh keeps it edge-to-edge
-    // (still no letterbox bars) while showing meaningfully more of each
-    // shot — the fullest a phone screen can go without losing the room.
+    // Full viewport height on every breakpoint now: the mobile video is
+    // native portrait (1080x1920), so object-cover fills a full-height box
+    // cleanly instead of the awkward crop the old shared 16:9 desktop clips
+    // produced there.
     <section
       id="hero-sequence"
-      className="relative h-[78svh] w-full overflow-hidden bg-charcoal md:h-[100svh]"
+      className="relative h-[100svh] w-full overflow-hidden bg-charcoal"
     >
+      {/* ── Phones: one dedicated full-bleed video, autoplaying and looping
+      on its own — no scroll coupling, no scroll lock, just a normal hero
+      background video the page scrolls past normally. ── */}
+      <video
+        className="absolute inset-0 h-full w-full object-cover md:hidden"
+        src={MOBILE_HERO_SOURCE}
+        poster={MOBILE_HERO_POSTER}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        ref={(el) => {
+          if (el) {
+            // Same hydration-gap workaround as the desktop clips below —
+            // browsers need the `muted` *property*, not just the attribute.
+            el.muted = true;
+            el.playsInline = true;
+          }
+        }}
+      />
+
+      {/* ── Desktop/tablet: the scroll-scrubbed 5-clip walkthrough. ── */}
       <div className="contents">
         {CLIP_SOURCES.map((src, i) => (
           <video
@@ -314,7 +314,7 @@ export default function Hero() {
             ref={(el) => {
               videoRefs.current[i] = el;
             }}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 hidden h-full w-full object-cover md:block"
             src={src}
             poster={i === 0 ? FIRST_CLIP_POSTER : undefined}
             muted
@@ -326,31 +326,8 @@ export default function Hero() {
 
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20 md:via-black/15 md:to-black/25" />
 
-      {/* ── Phones ── */}
-      <button
-        ref={mobileSkipBtnRef}
-        type="button"
-        onClick={() => skipToEndRef.current()}
-        aria-label="Skip intro animation"
-        className="group absolute bottom-5 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-white/90 backdrop-blur-md md:hidden"
-      >
-        Skip
-        <span aria-hidden>→</span>
-      </button>
-
-      <div
-        ref={mobileIntroRef}
-        className="absolute inset-0 z-10 flex items-center justify-center px-5 text-center md:hidden"
-      >
-        <h1 className="max-w-[16rem] font-serif font-light italic leading-[1.15] text-white text-[clamp(1.3rem,5.5vw,1.7rem)]">
-          Scroll to walk through a home we built.
-        </h1>
-      </div>
-
-      <div
-        ref={mobileEndRef}
-        className="invisible absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center opacity-0 md:hidden"
-      >
+      {/* ── Phones: permanent CTA overlay, no scroll-triggered reveal. ── */}
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center md:hidden">
         <h2 className="max-w-[16rem] font-serif font-light italic leading-[1.1] text-white text-[clamp(1.5rem,6.5vw,2.1rem)]">
           Kitchens, thoughtfully made.
         </h2>

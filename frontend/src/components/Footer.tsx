@@ -21,7 +21,17 @@ const address = "BR-25, Sector 49, Basement 2, near Karma Hyundai, Noida, Uttar 
 const addressMapUrl =
   "https://www.google.com/maps/place/Ishaan+Modular+Kitchen/@19.6922828,61.0418276,4z/data=!4m10!1m2!2m1!1sishaan+kitchen!3m6!1s0x390ce51c9a2fc6ff:0xb6644610bc3f49a3!8m2!3d28.5623359!4d77.3797586!15sCg5pc2hhYW4ga2l0Y2hlbloQIg5pc2hhYW4ga2l0Y2hlbpIBF2tpdGNoZW5fZnVybml0dXJlX3N0b3Jl4AEA!16s%2Fg%2F11fq8_kc03?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D";
 
-const socials = ["Instagram", "Pinterest", "LinkedIn"];
+const instagramUrl = "https://www.instagram.com/ishaankitchenand/";
+
+function IconInstagram() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth={1.6} />
+      <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth={1.6} />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   return (
@@ -105,16 +115,16 @@ export default function Footer() {
 
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-center gap-6">
-            {socials.map((s) => (
-              <a
-                key={s}
-                href="#"
-                data-cursor="open"
-                className="text-[11px] tracking-[0.12em] text-cream/35 transition-colors hover:text-cream/60"
-              >
-                {s.toUpperCase()}
-              </a>
-            ))}
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="open"
+              className="flex items-center gap-2 text-[11px] tracking-[0.12em] text-cream/35 transition-colors hover:text-cream/60"
+            >
+              <IconInstagram />
+              INSTAGRAM
+            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
