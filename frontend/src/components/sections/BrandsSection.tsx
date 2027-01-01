@@ -22,8 +22,12 @@ const BRANDS = [
 
 export default function BrandsSection() {
   const [paused, setPaused] = useState(false);
-  const tiles = [...BRANDS, ...BRANDS];
-  const duration = BRANDS.length * 3;
+  // If a mark ever fails to load (slow network, CDN hiccup, etc.), drop it
+  // from the rotation instead of leaving an empty tile in the carousel.
+  const [failed, setFailed] = useState<Set<string>>(new Set());
+  const brands = BRANDS.filter((b) => !failed.has(b.name));
+  const tiles = [...brands, ...brands];
+  const duration = Math.max(brands.length, 1) * 3;
 
   return (
     <section className="border-t border-stone bg-cream py-14 md:py-20">
@@ -76,6 +80,10 @@ export default function BrandsSection() {
               <img
                 src={b.src}
                 alt={b.name}
+                loading="eager"
+                onError={() =>
+                  setFailed((prev) => new Set(prev).add(b.name))
+                }
                 className="h-8 w-auto max-w-full object-contain sm:h-10"
               />
             </div>

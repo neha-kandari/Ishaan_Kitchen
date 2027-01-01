@@ -215,6 +215,11 @@ export default function LayoutDiagram({
       </>
     );
   } else if (id === "l-shape") {
+    // A (the top run) is the wall that owns the corner, so its dimension
+    // line spans its full drawn length, corner included. B (the leg
+    // dropping down from A's left end) shares that same corner cell, so its
+    // line starts just below it (y=20+thickness, not 20) — the corner is
+    // measured exactly once, by A, never by both.
     const aw = dims ? lenPx(dims.A, 60, 100) : 100;
     const bh = dims ? lenPx(dims.B, 50, 86) : 86;
     body = (
@@ -222,28 +227,35 @@ export default function LayoutDiagram({
         <rect x={12} y={20} width={aw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
         <rect x={12} y={20} width={thickness} height={bh} fill={fill} stroke={stroke} strokeWidth={1.5} />
         <HDim x1={12} x2={12 + aw} y={11} label={lbl("A", dims?.A ?? 0)} stroke={tc} markerId={markerId} labelAbove />
-        <VDim x={40} y1={20} y2={20 + bh} label={lbl("B", dims?.B ?? 0)} stroke={tc} markerId={markerId} />
+        <VDim x={40} y1={20 + thickness} y2={20 + bh} label={lbl("B", dims?.B ?? 0)} stroke={tc} markerId={markerId} />
       </>
     );
   } else if (id === "u-shape") {
     // Left margin wider than other shapes' (28 vs 12) to leave room for A's
     // rotated label outside the left arm; B's pixel range is capped a bit
-    // below the other shapes' (86 vs the usual ~108) so C's arm can never
+    // below the other shapes' (86 vs the usual ~108) so B's arm can never
     // push its own outside label past the right edge of the canvas. The
     // 10px gap between each dimension line and its label (not the ~6px
     // first tried) is load-bearing — anything tighter and the rotated
     // text's own width overlapped the line (confirmed visually).
+    //
+    // C (the back run) owns both corner cells, so its line spans the full
+    // base, corner to corner. A and B (the two side arms) share those same
+    // cells with C, so each of their lines stops right at the corner
+    // (20+ah-thickness / 20+ah-thickness) instead of running into it — every
+    // cell is measured by exactly one wall, never two.
     const leftX = 28;
-    const bw = dims ? lenPx(dims.B, 60, 86) : 86;
+    const cw = dims ? lenPx(dims.C, 60, 86) : 86;
     const ah = dims ? lenPx(dims.A, 40, 80) : 80;
-    const ch = dims ? lenPx(dims.C, 40, 80) : 80;
-    const rightX = leftX + bw - thickness;
+    const bh = dims ? lenPx(dims.B, 40, 80) : 80;
+    const rightX = leftX + cw - thickness;
+    const cornerY = 20 + ah - thickness;
     body = (
       <>
         <rect x={leftX} y={20} width={thickness} height={ah} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        <rect x={leftX} y={20 + ah - thickness} width={bw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        <rect x={rightX} y={20 + ah - ch} width={thickness} height={ch} fill={fill} stroke={stroke} strokeWidth={1.5} />
-        {/* A and C's dimension lines sit just outside their own arm, each
+        <rect x={leftX} y={cornerY} width={cw} height={thickness} fill={fill} stroke={stroke} strokeWidth={1.5} />
+        <rect x={rightX} y={20 + ah - bh} width={thickness} height={bh} fill={fill} stroke={stroke} strokeWidth={1.5} />
+        {/* A and B's dimension lines sit just outside their own arm, each
             with a rotated label — the cavity between the arms can get too
             narrow for two full side-by-side labels (confirmed: they
             overlapped there), but a rotated label only needs font-height
@@ -253,7 +265,7 @@ export default function LayoutDiagram({
           lineX={leftX - 8}
           labelX={leftX - 18}
           y1={20}
-          y2={20 + ah}
+          y2={cornerY}
           label={lbl("A", dims?.A ?? 0)}
           stroke={tc}
           markerId={markerId}
@@ -261,16 +273,16 @@ export default function LayoutDiagram({
         <VDimOutside
           lineX={rightX + thickness + 8}
           labelX={rightX + thickness + 18}
-          y1={20 + ah - ch}
-          y2={20 + ah}
-          label={lbl("C", dims?.C ?? 0)}
+          y1={20 + ah - bh}
+          y2={cornerY}
+          label={lbl("B", dims?.B ?? 0)}
           stroke={tc}
           markerId={markerId}
         />
         {/* Fixed position, not derived from ah/baseBottom — keeps this
             clear of the canvas edge even when A's length pushes the base
             bar's own bottom edge close to it. */}
-        <HDim x1={leftX} x2={leftX + bw} y={108} label={lbl("B", dims?.B ?? 0)} stroke={tc} markerId={markerId} />
+        <HDim x1={leftX} x2={leftX + cw} y={108} label={lbl("C", dims?.C ?? 0)} stroke={tc} markerId={markerId} />
       </>
     );
   } else {

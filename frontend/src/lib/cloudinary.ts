@@ -42,3 +42,15 @@ export function cldMobileVideo(localPath: string): string {
   }
   return url;
 }
+
+/** Cloudinary can derive a still-frame JPEG straight from an uploaded video
+ * URL, so a video's very first frame can be shown as a `poster` immediately
+ * — before the video itself has buffered enough to paint anything — instead
+ * of a blank/black box while it loads. `so_0` takes the frame at 0s. */
+export function cldVideoPoster(localPath: string): string {
+  const url = MANIFEST[localPath] ?? localPath;
+  if (!url.includes("/video/upload/")) return url;
+  return url
+    .replace("/video/upload/", "/video/upload/so_0,q_60,w_960,f_jpg/")
+    .replace(/\.mp4$/, ".jpg");
+}

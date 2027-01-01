@@ -181,11 +181,13 @@ export default function KitchenWizard({
                       onChange={(v) => setMeasurements((m) => ({ ...m, [s]: v }))}
                     />
                   ))}
-                  <p className="font-sans text-xs leading-relaxed text-stone-text">
-                    If a corner is shared between two walls and you’ve measured it
-                    into both lengths, subtract about 2 ft from one side so it
-                    isn’t counted twice.
-                  </p>
+                  {(layoutId === "l-shape" || layoutId === "u-shape") && (
+                    <p className="font-sans text-xs leading-relaxed text-stone-text">
+                      {layoutId === "u-shape"
+                        ? "Measure C as the full back wall, corner to corner. Measure A and B as just the side walls, starting right after that corner — don't count the corner twice."
+                        : "Measure A as the full top wall, corner included. Measure B as just the wall dropping down from it, starting right after that corner — don't count the corner twice."}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

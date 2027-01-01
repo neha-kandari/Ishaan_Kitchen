@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, Observer } from "@/lib/gsap";
-import { cld, cldMobileVideo } from "@/lib/cloudinary";
+import { cld, cldMobileVideo, cldVideoPoster } from "@/lib/cloudinary";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 
 // Clips chained end-to-end for the scroll-scrubbed walkthrough. The hard
@@ -20,6 +20,10 @@ const CLIP_SOURCES = CLIP_PATHS.map(cld);
 // per chunk) — the dominant cost behind slow starts/stutter on mobile data
 // was payload size, not anything in the playback logic.
 const MOBILE_CLIP_SOURCES = CLIP_PATHS.map(cldMobileVideo);
+// Shown on the first clip until it has buffered enough to paint its own
+// first frame, so the section never reads as a blank/black box on a slow
+// connection while the video itself is still loading.
+const FIRST_CLIP_POSTER = cldVideoPoster(CLIP_PATHS[0]);
 
 const DESKTOP_QUERY = "(min-width: 768px)";
 
@@ -312,6 +316,7 @@ export default function Hero() {
             }}
             className="absolute inset-0 h-full w-full object-cover"
             src={src}
+            poster={i === 0 ? FIRST_CLIP_POSTER : undefined}
             muted
             playsInline
             preload="none"
