@@ -18,6 +18,8 @@ const phones = [
 ];
 
 const address = "BR-25, Sector 49, Basement 2, near Karma Hyundai, Noida, Uttar Pradesh 201304";
+const addressMapUrl =
+  "https://www.google.com/maps/place/Ishaan+Modular+Kitchen/@19.6922828,61.0418276,4z/data=!4m10!1m2!2m1!1sishaan+kitchen!3m6!1s0x390ce51c9a2fc6ff:0xb6644610bc3f49a3!8m2!3d28.5623359!4d77.3797586!15sCg5pc2hhYW4ga2l0Y2hlbloQIg5pc2hhYW4ga2l0Y2hlbpIBF2tpdGNoZW5fZnVybml0dXJlX3N0b3Jl4AEA!16s%2Fg%2F11fq8_kc03?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D";
 
 const socials = ["Instagram", "Pinterest", "LinkedIn"];
 
@@ -77,9 +79,15 @@ export default function Footer() {
             <p className="mb-5 text-[10px] font-normal tracking-[0.2em] text-cream/35">
               GET IN TOUCH
             </p>
-            <p className="max-w-[260px] text-sm leading-relaxed text-cream/50">
+            <a
+              href={addressMapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="open"
+              className="block max-w-[260px] text-sm leading-relaxed text-cream/50 transition-colors hover:text-cream"
+            >
               {address}
-            </p>
+            </a>
             <div className="mt-5 flex flex-col gap-2">
               {phones.map((p) => (
                 <a
@@ -108,6 +116,26 @@ export default function Footer() {
               </a>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <a
+              href="https://www.xpanix.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="open"
+              className="text-[10px] tracking-[0.06em] text-cream transition-colors hover:text-cream/70"
+            >
+              Developed by Xpanix
+            </a>
+            <a
+              href="tel:+918920944784"
+              data-cursor="open"
+              className="text-[10px] tracking-[0.06em] text-cream transition-colors hover:text-cream/70"
+            >
+              89209 44784
+            </a>
+          </div>
+
           <span className="text-[10px] tracking-[0.06em] text-cream/25">
             © {new Date().getFullYear()} ISHAAN KITCHEN STUDIO
           </span>

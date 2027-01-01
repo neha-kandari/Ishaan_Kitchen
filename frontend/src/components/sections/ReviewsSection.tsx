@@ -60,7 +60,7 @@ function ReviewCard({ review, featured }: { review: GoogleReview; featured: bool
 
   if (featured) {
     return (
-      <div className="relative flex h-full w-[220px] shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-ink px-5 py-6 sm:w-[300px] sm:px-8 sm:py-9 md:w-[340px]">
+      <div className="relative flex w-[220px] shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-ink px-5 py-6 sm:w-[300px] sm:px-8 sm:py-9 md:w-[340px]">
         <span className="pointer-events-none absolute right-5 top-1 select-none font-serif text-[70px] leading-none text-cream/[0.06] sm:right-6 sm:top-2 sm:text-[110px]">
           &rdquo;
         </span>
@@ -90,7 +90,7 @@ function ReviewCard({ review, featured }: { review: GoogleReview; featured: bool
   }
 
   return (
-    <div className="flex h-full w-[220px] shrink-0 flex-col justify-between rounded-xl border border-stone/50 bg-beige/40 px-5 py-6 transition-colors duration-300 hover:border-ink/25 sm:w-[300px] sm:px-7 sm:py-8 md:w-[340px]">
+    <div className="flex w-[220px] shrink-0 flex-col justify-between rounded-xl border border-stone/50 bg-beige/40 px-5 py-6 transition-colors duration-300 hover:border-ink/25 sm:w-[300px] sm:px-7 sm:py-8 md:w-[340px]">
       <div>
         <div className="mb-3.5 sm:mb-5">
           <Stars size={11} count={review.rating} />

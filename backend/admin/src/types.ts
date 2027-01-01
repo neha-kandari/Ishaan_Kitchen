@@ -114,3 +114,17 @@ export interface GalleryImage {
   order: number;
   archived: boolean;
 }
+
+export type FixtureKind = "kitchen" | "wardrobe";
+
+export interface Fixture {
+  id: string;
+  src: string;
+  alt: string;
+  categorySlug: string;
+  categoryLabel: string;
+  categoryBlurb: string;
+  categoryOrder: number;
+  order: number;
+  archived: boolean;
+}

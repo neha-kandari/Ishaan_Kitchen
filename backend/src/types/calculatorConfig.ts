@@ -113,3 +113,24 @@ export interface GalleryImage {
   order: number;
   archived: boolean;
 }
+
+export type FixtureKind = "kitchen" | "wardrobe";
+
+// Category fields (label/blurb/categoryOrder) are denormalized onto every
+// fixture that shares a categorySlug — same convention as GalleryImage's
+// `tag` field. There are only a handful of categories and they rarely
+// change, so this avoids a second collection; renaming a category updates
+// every fixture sharing its slug in one bulk write (see
+// updateFixtureCategory in fixtureController.ts).
+export interface Fixture {
+  kind: FixtureKind;
+  categorySlug: string;
+  categoryLabel: string;
+  categoryBlurb: string;
+  categoryOrder: number;
+  publicId: string;
+  url: string;
+  alt: string;
+  order: number;
+  archived: boolean;
+}

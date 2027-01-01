@@ -4,6 +4,7 @@ import PricingEditorPage from "./pages/PricingEditorPage";
 import SettingsPage from "./pages/SettingsPage";
 import LeadsPage from "./pages/LeadsPage";
 import GalleryPage from "./pages/GalleryPage";
+import FixturesPage from "./pages/FixturesPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -40,6 +41,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <GalleryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/fixtures"
+          element={
+            <ProtectedRoute>
+              <FixturesPage />
             </ProtectedRoute>
           }
         />

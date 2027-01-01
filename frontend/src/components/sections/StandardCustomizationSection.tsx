@@ -147,7 +147,7 @@ export default function StandardCustomizationSection() {
                   <p className="text-[10.5px] font-medium uppercase leading-tight tracking-[0.03em] text-stone-text">
                     {label}
                   </p>
-                  <p className="mt-1.5 font-serif text-[16px] font-light leading-tight text-ink">
+                  <p className="mt-1.5 font-poppins text-[16px] font-medium leading-tight text-ink">
                     {value}
                   </p>
                   {note ? <p className="mt-0.5 text-[10.5px] text-stone-text">{note}</p> : null}

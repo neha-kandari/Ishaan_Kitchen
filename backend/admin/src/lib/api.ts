@@ -1,6 +1,8 @@
 import type {
   CalculatorKind,
   CalculatorSettings,
+  Fixture,
+  FixtureKind,
   GalleryImage,
   GalleryKind,
   KitchenPricingConfig,
@@ -152,6 +154,66 @@ export function updateGalleryImage(
 export async function deleteGalleryImage(id: string): Promise<void> {
   const token = getToken();
   const res = await fetch(`${API_URL}/api/admin/gallery/${id}`, {
+    method: "DELETE",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (res.status === 401) {
+    clearToken();
+    window.location.href = "/admin/login";
+    throw new ApiError(401, "Unauthorized");
+  }
+  if (!res.ok && res.status !== 204) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`);
+  }
+}
+
+export function getAdminFixtures(kind: FixtureKind) {
+  return request<Fixture[]>(`/api/admin/fixtures?kind=${kind}`);
+}
+
+export function createFixture(
+  kind: FixtureKind,
+  file: File,
+  fields: { categorySlug: string; categoryLabel: string; categoryBlurb: string; alt: string }
+) {
+  const form = new FormData();
+  form.append("kind", kind);
+  form.append("file", file);
+  form.append("categorySlug", fields.categorySlug);
+  form.append("categoryLabel", fields.categoryLabel);
+  form.append("categoryBlurb", fields.categoryBlurb);
+  form.append("alt", fields.alt);
+  return requestForm<Fixture>("/api/admin/fixtures", "POST", form);
+}
+
+export function updateFixture(
+  id: string,
+  fields: Partial<{ alt: string; order: number; archived: boolean }>,
+  file?: File
+) {
+  const form = new FormData();
+  if (file) form.append("file", file);
+  if (fields.alt !== undefined) form.append("alt", fields.alt);
+  if (fields.order !== undefined) form.append("order", String(fields.order));
+  if (fields.archived !== undefined) form.append("archived", String(fields.archived));
+  return requestForm<Fixture>(`/api/admin/fixtures/${id}`, "PUT", form);
+}
+
+export function updateFixtureCategory(
+  kind: FixtureKind,
+  slug: string,
+  fields: Partial<{ categoryLabel: string; categoryBlurb: string; categoryOrder: number }>
+) {
+  return request<{ updated: number }>(`/api/admin/fixtures/category/${kind}/${slug}`, {
+    method: "PUT",
+    body: JSON.stringify(fields),
+  });
+}
+
+export async function deleteFixture(id: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(`${API_URL}/api/admin/fixtures/${id}`, {
     method: "DELETE",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });

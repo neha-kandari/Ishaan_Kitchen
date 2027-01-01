@@ -27,22 +27,18 @@ export function cld(localPath: string): string {
   return url;
 }
 
-/** Same as `cld`, but for phone-sized screens: also caps delivered
- * resolution at 720px wide. The hero clips are mastered at 1080p — more
- * pixels than a phone screen shows and, more importantly, ~3-4x more
- * bytes than a phone's network wants to pull per scroll gesture. Confirmed
- * via a direct Cloudinary fetch: the 1080p vc_h264 clip is ~1.27MB per
- * ~6s chunk, the same clip capped at w_720 and left at mobile's default
- * q_auto is ~345KB — the actual fix for "taking too long to load" /
- * stuttering playback on mobile data. A q_98 override was tried here too
- * and reverted after lag reports — it cost ~2.8x more per clip on mobile
- * than on desktop (mobile's baseline q_auto is already more compressed),
- * which is exactly backwards for the device most sensitive to payload
- * size and decode cost. */
+/** Same as `cld`, but for phone-sized screens: caps delivered resolution at
+ * 1080px wide instead of desktop's native ~1920px. w_720 was tried first
+ * and reported back as visibly blurry — most phones render this section at
+ * a physical width (CSS width × devicePixelRatio) above 720px, so the
+ * source was being upscaled by the browser on exactly the devices this
+ * function targets. w_1080 (~1.05MB/chunk vs w_720's ~0.6MB) covers that
+ * real physical width for the vast majority of phones while staying well
+ * under desktop's uncapped q_auto:best (~3.8MB/chunk). */
 export function cldMobileVideo(localPath: string): string {
   const url = MANIFEST[localPath] ?? localPath;
   if (url.includes("/video/upload/")) {
-    return url.replace("/video/upload/", "/video/upload/vc_h264,w_720/");
+    return url.replace("/video/upload/", "/video/upload/vc_h264,w_1080/");
   }
   return url;
 }
