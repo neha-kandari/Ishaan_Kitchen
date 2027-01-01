@@ -15,6 +15,13 @@ const KIND_ITEMS: { kind: "kitchen" | "wardrobe"; label: string; icon: string }[
   { kind: "wardrobe", label: "Wardrobe Pricing", icon: "▥" },
 ];
 
+// Overridable via VITE_SITE_URL (same pattern as lib/api.ts's VITE_API_URL),
+// but defaults to the real production domain outside dev mode instead of
+// hardcoding localhost — this link was sending production admins to their
+// own machine's localhost:3000 because the fallback never branched on env.
+const SITE_URL =
+  import.meta.env.VITE_SITE_URL ?? (import.meta.env.DEV ? "http://localhost:3000" : "https://ishaankitchen.com");
+
 export default function AdminLayout({
   title,
   subtitle,
@@ -116,7 +123,7 @@ export default function AdminLayout({
 
         <div className="border-t border-stone/40 p-3">
           <a
-            href="http://localhost:3000"
+            href={SITE_URL}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-ink/70 hover:bg-beige/60"
