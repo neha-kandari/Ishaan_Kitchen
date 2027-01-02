@@ -16,10 +16,17 @@ const createLeadSchema = z.object({
 export async function createLead(req: Request, res: Response): Promise<void> {
   const body = createLeadSchema.parse(req.body);
   const lead = await LeadModel.create(body);
-  res.status(201).json({ id: lead._id });
-  sendLeadNotification(lead).catch((error) => {
+  // Awaited before responding, not fire-and-forget: this host's Node
+  // process model does not reliably keep running work that's still in
+  // flight after the HTTP response has already been sent, which was
+  // silently dropping this email every time. The lead itself is already
+  // saved, so a failed send here still returns success to the visitor.
+  try {
+    await sendLeadNotification(lead);
+  } catch (error) {
     console.error("Failed to send lead notification email:", error);
-  });
+  }
+  res.status(201).json({ id: lead._id });
 }
 
 export async function listLeads(_req: Request, res: Response): Promise<void> {

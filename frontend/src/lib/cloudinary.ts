@@ -32,13 +32,14 @@ export function cld(localPath: string): string {
  * and reported back as visibly blurry — most phones render this section at
  * a physical width (CSS width × devicePixelRatio) above 720px, so the
  * source was being upscaled by the browser on exactly the devices this
- * function targets. w_1080 (~1.05MB/chunk vs w_720's ~0.6MB) covers that
- * real physical width for the vast majority of phones while staying well
- * under desktop's uncapped q_auto:best (~3.8MB/chunk). */
+ * function targets. w_1080 covers that real physical width for the vast
+ * majority of phones; q_auto:best matches desktop's quality tier so mobile
+ * isn't visibly softer, while still letting Cloudinary's perceptual
+ * optimizer shrink the high-bitrate source down to a sane delivered size. */
 export function cldMobileVideo(localPath: string): string {
   const url = MANIFEST[localPath] ?? localPath;
   if (url.includes("/video/upload/")) {
-    return url.replace("/video/upload/", "/video/upload/vc_h264,w_1080/");
+    return url.replace("/video/upload/", "/video/upload/vc_h264,q_auto:best,w_1080/");
   }
   return url;
 }

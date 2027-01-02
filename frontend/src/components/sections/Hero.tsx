@@ -326,22 +326,6 @@ export default function Hero() {
 
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20 md:via-black/15 md:to-black/25" />
 
-      {/* ── Phones: permanent CTA overlay, no scroll-triggered reveal. ── */}
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center md:hidden">
-        <h2 className="max-w-[16rem] font-serif font-light italic leading-[1.1] text-white text-[clamp(1.5rem,6.5vw,2.1rem)]">
-          Kitchens, thoughtfully made.
-        </h2>
-        <Link
-          href="/#gallery"
-          className="group mt-6 inline-flex items-center gap-2 border border-white/25 bg-white/10 px-6 py-3 text-[10px] font-medium uppercase tracking-[0.2em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink"
-        >
-          Explore Our Kitchens
-          <span className="transition-transform duration-300 group-hover:translate-x-1">
-            →
-          </span>
-        </Link>
-      </div>
-
       {/* ── Desktop/tablet ── */}
       <button
         ref={desktopSkipBtnRef}

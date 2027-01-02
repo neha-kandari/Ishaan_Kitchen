@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { apiPost } from "@/lib/api";
 import type { WardrobePricingConfig } from "./configs";
-import { calcWardrobeTotal, formatRupees, type WardrobeAnswers } from "./pricing";
+import { calcWardrobeTotal, type WardrobeAnswers } from "./pricing";
 import {
   StepPanel,
   StepHeading,
@@ -12,7 +12,6 @@ import {
   NumberPill,
   FloatInput,
   SummaryPanel,
-  buildWhatsAppLink,
   type SummaryRow,
 } from "./wizard-ui";
 
@@ -34,6 +33,8 @@ export default function WardrobeWizard({
   const [openingId, setOpeningId] = useState(config.openingOptions[0].id);
   const [accessoryIds, setAccessoryIds] = useState<string[]>([]);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const wood = config.woodOptions.find((w) => w.id === woodId)!;
   const finish = config.finishOptions.find((f) => f.id === finishId)!;
@@ -68,8 +69,6 @@ export default function WardrobeWizard({
     true, // summary
   ][step];
 
-  /** Saves the lead to the backend — non-fatal if it fails (e.g. backend
-   * briefly unreachable), since the WhatsApp handoff shouldn't depend on it. */
   const submitLead = async () => {
     try {
       await apiPost("/api/leads", {
@@ -87,24 +86,15 @@ export default function WardrobeWizard({
   };
 
   const onContinue = async () => {
-    if (!canGo) return;
     if (step === 5) {
-      // Opened synchronously, inside the click handler, so the browser
-      // doesn't treat the later navigation as a blocked popup.
-      const whatsappWindow = window.open("", "_blank");
-      const link = buildWhatsAppLink({
-        heading: "wardrobe",
-        name: form.name,
-        phone: form.phone,
-        address: form.address,
-        rows: summaryRows,
-        totalLabel: formatRupees(breakdown.total),
-      });
-      if (whatsappWindow) whatsappWindow.location.href = link;
-      else window.open(link, "_blank", "noopener,noreferrer");
-      void submitLead();
+      if (submitted || submitting) return;
+      setSubmitting(true);
+      await submitLead();
+      setSubmitting(false);
+      setSubmitted(true);
       return;
     }
+    if (!canGo) return;
     go(step + 1);
   };
 
@@ -264,6 +254,12 @@ export default function WardrobeWizard({
                 Here's your <em className="font-medium">wardrobe, priced.</em>
               </StepHeading>
               <SummaryPanel title="YOUR SELECTION SUMMARY" rows={summaryRows} total={breakdown.total} />
+              {submitted && (
+                <p className="mt-6 font-sans text-sm leading-relaxed text-stone-text">
+                  Thank you, {form.name || "there"} — we've received your enquiry and
+                  will reach out to you shortly at {form.phone}.
+                </p>
+              )}
             </div>
           )}
         </StepPanel>
@@ -272,9 +268,17 @@ export default function WardrobeWizard({
       <BottomBar
         onBack={() => go(step - 1)}
         onContinue={onContinue}
-        canContinue={canGo}
-        showBack={step > 0}
-        continueLabel={step === 5 ? "Continue on WhatsApp" : "Continue"}
+        canContinue={step === 5 ? !submitted && !submitting : canGo}
+        showBack={step > 0 && !(step === 5 && submitted)}
+        continueLabel={
+          step === 5
+            ? submitted
+              ? "Enquiry sent"
+              : submitting
+                ? "Sending…"
+                : "Submit enquiry"
+            : "Continue"
+        }
       />
     </div>
   );

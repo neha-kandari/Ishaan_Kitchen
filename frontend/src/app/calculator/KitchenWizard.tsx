@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { apiPost } from "@/lib/api";
 import type { KitchenPricingConfig } from "./configs";
-import { calcKitchenTotal, formatRupees, type KitchenAnswers } from "./pricing";
+import { calcKitchenTotal, type KitchenAnswers } from "./pricing";
 import LayoutDiagram from "./LayoutDiagram";
 import {
   StepPanel,
@@ -13,7 +13,6 @@ import {
   NumberPill,
   FloatInput,
   SummaryPanel,
-  buildWhatsAppLink,
   type SummaryRow,
 } from "./wizard-ui";
 
@@ -36,6 +35,8 @@ export default function KitchenWizard({
   const [tallUnitIds, setTallUnitIds] = useState<string[]>([]);
   const [extraIds, setExtraIds] = useState<string[]>([]);
   const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const layout = config.layouts.find((l) => l.id === layoutId)!;
   const height = config.heightOptions.find((h) => h.id === heightId)!;
@@ -74,8 +75,6 @@ export default function KitchenWizard({
     true, // summary
   ][step];
 
-  /** Saves the lead to the backend — non-fatal if it fails (e.g. backend
-   * briefly unreachable), since the WhatsApp handoff shouldn't depend on it. */
   const submitLead = async () => {
     try {
       await apiPost("/api/leads", {
@@ -93,24 +92,15 @@ export default function KitchenWizard({
   };
 
   const onContinue = async () => {
-    if (!canGo) return;
     if (step === 7) {
-      // Opened synchronously, inside the click handler, so the browser
-      // doesn't treat the later navigation as a blocked popup.
-      const whatsappWindow = window.open("", "_blank");
-      const link = buildWhatsAppLink({
-        heading: "kitchen",
-        name: form.name,
-        phone: form.phone,
-        address: form.address,
-        rows: summaryRows,
-        totalLabel: formatRupees(breakdown.total),
-      });
-      if (whatsappWindow) whatsappWindow.location.href = link;
-      else window.open(link, "_blank", "noopener,noreferrer");
-      void submitLead();
+      if (submitted || submitting) return;
+      setSubmitting(true);
+      await submitLead();
+      setSubmitting(false);
+      setSubmitted(true);
       return;
     }
+    if (!canGo) return;
     go(step + 1);
   };
 
@@ -343,6 +333,12 @@ export default function KitchenWizard({
                 Here's your <em className="font-medium">kitchen, priced.</em>
               </StepHeading>
               <SummaryPanel title="YOUR SELECTION SUMMARY" rows={summaryRows} total={breakdown.total} />
+              {submitted && (
+                <p className="mt-6 font-sans text-sm leading-relaxed text-stone-text">
+                  Thank you, {form.name || "there"} — we've received your enquiry and
+                  will reach out to you shortly at {form.phone}.
+                </p>
+              )}
             </div>
           )}
         </StepPanel>
@@ -351,9 +347,17 @@ export default function KitchenWizard({
       <BottomBar
         onBack={() => go(step - 1)}
         onContinue={onContinue}
-        canContinue={canGo}
-        showBack={step > 0}
-        continueLabel={step === 7 ? "Continue on WhatsApp" : "Continue"}
+        canContinue={step === 7 ? !submitted && !submitting : canGo}
+        showBack={step > 0 && !(step === 7 && submitted)}
+        continueLabel={
+          step === 7
+            ? submitted
+              ? "Enquiry sent"
+              : submitting
+                ? "Sending…"
+                : "Submit enquiry"
+            : "Continue"
+        }
       />
     </div>
   );

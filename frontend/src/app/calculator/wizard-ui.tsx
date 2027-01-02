@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { whatsAppLink } from "@/lib/whatsapp";
 
 /** Transition wrapper for one wizard step's content — keyed by step index so
  * it remounts (and re-plays its enter animation) on every step change.
@@ -157,39 +156,6 @@ export function PriceCount({
 export interface SummaryRow {
   label: string;
   value: string;
-}
-
-/** Builds a wa.me deep link pre-filled with the customer's name and full
- * selection summary, so "Continue on WhatsApp" hands the showroom a
- * ready-to-read message instead of just a phone number. Shared by both
- * wizards so the message shape stays identical between kitchen & wardrobe.
- * Always goes to the site's single canonical WhatsApp number. */
-export function buildWhatsAppLink({
-  heading,
-  name,
-  phone,
-  address,
-  rows,
-  totalLabel,
-}: {
-  heading: string;
-  name: string;
-  phone: string;
-  address: string;
-  rows: SummaryRow[];
-  totalLabel: string;
-}): string {
-  const lines = [
-    `Hi, I just used the ${heading} price calculator on your website.`,
-    `Name: ${name}`,
-    `Phone: ${phone}`,
-    `Address: ${address}`,
-    "",
-    ...rows.map((r) => `${r.label}: ${r.value}`),
-    "",
-    `Total estimate: ${totalLabel}`,
-  ];
-  return whatsAppLink(lines.join("\n"));
 }
 
 /** Dark summary card — a label/value row list, with an optional total
